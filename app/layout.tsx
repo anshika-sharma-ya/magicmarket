@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Courier_Prime } from 'next/font/google';
-import { SearchBox } from './ui.tsx';
+import { JetBrains_Mono } from 'next/font/google';
+import { Scene, SearchBox } from './ui.tsx';
 import './globals.css';
 
 export const metadata = {
@@ -8,7 +8,7 @@ export const metadata = {
   description: 'Search API.market listings by what you want to do, ranked by relevance, usage and health. Unofficial prototype.',
 };
 
-const mono = Courier_Prime({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-mono' });
+const mono = JetBrains_Mono({ weight: ['400', '700', '800'], subsets: ['latin'], variable: '--font-mono' });
 
 const REPO = 'https://github.com/anshika-sharma-ya/magicmarket';
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="frame">
           <header className="top">
-            <a href="/" className="logo" aria-label="MagicMarket home"><span>MAGIC</span><span>MARKET</span></a>
+            <a href="/" className="logo" aria-label="MagicMarket home"><span aria-hidden="true">▲</span> MagicMarket</a>
             <nav className="nav">
               <a href="/">Search</a>
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a>
@@ -27,8 +27,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="top-search"><SearchBox /></div>
           </header>
           <main>{children}</main>
+          <Scene />
           <footer className="foot">
-            <a href="/" className="logo small" aria-label="MagicMarket home"><span>MAGIC</span><span>MARKET</span></a>
+            <a href="/" className="logo" aria-label="MagicMarket home"><span aria-hidden="true">▲</span> MagicMarket</a>
             <div>
               <a href="/">Search</a><br />
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a><br />

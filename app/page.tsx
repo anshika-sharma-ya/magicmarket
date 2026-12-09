@@ -1,6 +1,6 @@
 import { search, related, topCategories, type Hit } from '@/lib/search.ts';
 import { parseFilters } from '@/lib/filters.ts';
-import { Cover, CardRow, LightTag, SearchBox, Stars, plain } from './ui.tsx';
+import { Cover, CardRow, LightTag, Stars, plain } from './ui.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,29 +24,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <section className="hero">
-        <div>
-          <h1>Find the right API <mark>in plain English</mark></h1>
-          <p className="quiet">Describe the job. MagicMarket searches every API.market listing and ranks it by relevance, usage and health.</p>
-          <form action="/" method="get" role="search">
-            <div className="searchbox big">
-              <label htmlFor="q" className="sr-only">What do you want to do?</label>
-              <span className="glass" aria-hidden="true">⌕</span>
-              <input id="q" type="search" name="q" defaultValue={q} placeholder="e.g. swap a face in a 2-minute video" />
-              <button type="submit" className="btn">Search</button>
-            </div>
-            <div className="filters">
-              <label><input type="checkbox" name="free" value="1" defaultChecked={filters.freeOnly} /> Free tier only</label>
-              <label>Max $ per call <input type="number" name="max" step="0.0001" min="0" defaultValue={params.max ?? ''} /></label>
-              <label>Category{' '}
-                <select name="category" defaultValue={filters.category ?? ''}>
-                  <option value="">Any</option>
-                  {categories.map((c) => <option key={c} value={c}>{c.replace(/-/g, ' ')}</option>)}
-                </select>
-              </label>
-            </div>
-          </form>
-        </div>
-        <Cover id="magicmarket" title="One search for 2,400 APIs" category="api finder" />
+        <h1>Find the right API, in plain English.</h1>
+        <p className="tagline">Describe the job. MagicMarket searches every API.market listing and ranks it by relevance, usage and health.</p>
+        <form action="/" method="get" role="search">
+          <div className="searchbox big">
+            <label htmlFor="q" className="sr-only">What do you want to do?</label>
+            <span className="glass" aria-hidden="true">⌕</span>
+            <input id="q" type="search" name="q" defaultValue={q} placeholder="e.g. swap a face in a 2-minute video" />
+            <button type="submit" className="btn">Search →</button>
+          </div>
+          <div className="filters">
+            <label><input type="checkbox" name="free" value="1" defaultChecked={filters.freeOnly} /> Free tier only</label>
+            <label>Max $ per call <input type="number" name="max" step="0.0001" min="0" defaultValue={params.max ?? ''} /></label>
+            <label>Category{' '}
+              <select name="category" defaultValue={filters.category ?? ''}>
+                <option value="">Any</option>
+                {categories.map((c) => <option key={c} value={c}>{c.replace(/-/g, ' ')}</option>)}
+              </select>
+            </label>
+          </div>
+        </form>
+        {!q && (
+          <ul className="features">
+            <li><span aria-hidden="true">🔎</span><h2>Plain-English search</h2><p>Say what you need. Words and meaning both count.</p></li>
+            <li><span aria-hidden="true">🌲</span><h2>Health lights</h2><p>Usage, probes and API.market&apos;s status page, in one light.</p></li>
+            <li><span aria-hidden="true">🤖</span><h2>Works in your agent</h2><p>The same search as an MCP tool for AI agents.</p></li>
+          </ul>
+        )}
       </section>
 
       {error && <p role="alert">{error}</p>}
