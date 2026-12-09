@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'crawl (also embeds) or probe (also reads the status page)'
+        description: 'crawl (also embeds), embed, or probe (also reads the status page)'
         required: true
         default: crawl
 
@@ -30,6 +30,19 @@ jobs:
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run crawl
+      - run: npm run embed
+
+  embed:
+    if: inputs.job == 'embed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - run: npm run embed
 
   probe:
