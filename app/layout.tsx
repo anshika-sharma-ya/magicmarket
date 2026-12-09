@@ -7,7 +7,7 @@ import './globals.css';
 
 export const metadata = {
   metadataBase: new URL(SITE),
-  title: 'MagicMarket: find the right API in plain English',
+  title: 'MagicMarket: say what you need, get the right API',
   description: 'Search API.market listings by what you want to do, ranked by relevance, usage and health. Unofficial prototype.',
 };
 

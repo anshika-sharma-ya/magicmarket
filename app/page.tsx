@@ -26,8 +26,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <>
       <section className="hero">
         <ApiField />
-        <h1>Find the right API, in plain English.</h1>
-        <p className="tagline">Describe the job. MagicMarket searches every API.market listing and ranks it by relevance, usage and health.</p>
+        <h1>Say what you need. Get the right API.</h1>
+        <p className="tagline">MagicMarket reads all 2,400 API.market listings and ranks them by meaning, usage and health.</p>
         <form action="/" method="get" role="search">
           <div className="searchbox big">
             <label htmlFor="q" className="sr-only">What do you want to do?</label>
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         </form>
         {!q && (
           <ul className="features">
-            <li><pre aria-hidden="true">{' .--.\n( ?? )\n `--\\'}</pre><h2>Plain-English search</h2><p>Say what you need. Words and meaning both count.</p></li>
+            <li><pre aria-hidden="true">{' .--.\n( ?? )\n `--\\'}</pre><h2>Search by meaning</h2><p>Describe the job. Words and meaning both count.</p></li>
             <li><pre aria-hidden="true">{'+------+\n| ##-- |\n+------+'}</pre><h2>Health lights</h2><p>Usage, probes and API.market&apos;s status page, in one light.</p></li>
             <li><pre aria-hidden="true">{' [o_o]\n /|_|\\\n  / \\'}</pre><h2>Works in your agent</h2><p>The same search as an MCP tool for AI agents.</p></li>
           </ul>
