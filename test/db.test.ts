@@ -50,6 +50,16 @@ test('health lights come from activity history', { skip }, async () => {
   assert.equal((await search('face swap'))[0].light, 'unknown'); // one snapshot only
 });
 
+test('a listing with no new calls is not judged in its first week', { skip }, async () => {
+  await sql`insert into activity_snapshots values ('paid/faceswap', current_date - 1, 50, 1)`;
+  try {
+    const [{ light }] = await sql`select light from listing_health where listing_id = 'paid/faceswap'`;
+    assert.equal(light, 'unknown');
+  } finally {
+    await sql`delete from activity_snapshots where listing_id = 'paid/faceswap' and day < current_date`;
+  }
+});
+
 test('red listings rank below healthy ones and filters apply', { skip }, async () => {
   assert.deepEqual((await search('flight')).map((h) => h.id), ['free/flights', 'paid/stale']);
   assert.deepEqual((await search('flight', { freeOnly: true })).map((h) => h.id), ['free/flights']);

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getListing, related } from '@/lib/search.ts';
-import { LIGHT_LABEL } from '@/lib/health.ts';
+import { lightLabel } from '@/lib/health.ts';
 import { Cover, CardRow, LightTag, Stars } from '../../../ui.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +41,7 @@ export default async function ListingPage({ params }: { params: Promise<{ worksp
           <div className="desc">{l.description}</div>
           <div className="actions">
             <a className="btn" href={l.url}>Open on API.market</a>
-            <img src={badge} alt={`Health: ${LIGHT_LABEL[l.light]}`} />
+            <img src={badge} alt={`Health: ${lightLabel(l.light, l.activity_only)}`} />
           </div>
         </div>
       </section>

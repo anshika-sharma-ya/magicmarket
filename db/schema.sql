@@ -97,7 +97,9 @@ create view listing_health as
 with act as (
   select listing_id,
          coalesce(max(day) filter (where grew), min(day)) as last_growth,  -- never grew: count from first sight
-         count(*) as days
+         count(*) as days,
+         bool_or(grew) as grew_ever,
+         min(day) as first_day
   from (
     select listing_id, day,
            total_calls > lag(total_calls) over (partition by listing_id order by day) as grew
@@ -138,7 +140,10 @@ select l.id as listing_id,
          when pr.runs > 0 and pr.success_rate < 0.99 then 'amber'
          -- a live uptime monitor that is passing beats activity guesses
          when km.listing_id is not null then 'green'
-         when coalesce(pr.runs, 0) = 0 and coalesce(act.days, 0) < 2 then 'unknown'
+         -- most listings get a handful of calls a month, so a listing with no new calls yet is only
+         -- judged once it has been watched for a week
+         when coalesce(pr.runs, 0) = 0 and (coalesce(act.days, 0) < 2
+              or (not coalesce(act.grew_ever, false) and act.first_day > current_date - 7)) then 'unknown'
          when act.last_growth < current_date - 30 then 'red'
          when act.last_growth < current_date - 7 then 'amber'
          else 'green'

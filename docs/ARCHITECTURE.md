@@ -68,7 +68,7 @@ Embeddings are free: all-MiniLM-L6-v2 (384 dimensions) runs locally through tran
 | Status page | listings API.market monitors itself on status.api.market | passing, 99%+ up over 24h | 95 to 99% | down now, or under 95% |
 | Probe | listings in `probe_targets` | 99%+ ok over 7 days | 95 to 99% | under 95% |
 
-The status page is checked first, then probes, then activity. A passing status monitor turns the light green even when calls are flat, because it is a live check. A listing without probes or a monitor says "activity only". With fewer than two daily snapshots and no probes, the light is grey: not enough data yet. Thresholds are starting guesses.
+The status page is checked first, then probes, then activity. A passing status monitor turns the light green even when calls are flat, because it is a live check. A listing without probes or a monitor is judged on calls alone, and its label says so ("Called this week", "No calls for 7+ days", "No calls for 30+ days"). It stays grey ("Watching for calls") until it has two daily snapshots, and, if its calls have not grown, until it has been watched for 7 days. Most listings get only a few calls a month, so a quiet first week says nothing. Thresholds are starting guesses.
 
 ## Configuration
 

@@ -20,7 +20,7 @@ Unofficial prototype, not affiliated with API.market.
 
 ![Free tier only: searching for a throwaway email checker](docs/screenshots/free-tier.png)
 
-<sub>Real results from the live site for "convert a word document to pdf" and "check if an email address is a throwaway" with Free tier only (crawled 2026-12-09). Health lights read "Not enough data yet" until two daily snapshots exist.</sub>
+<sub>Real results from the live site for "convert a word document to pdf" and "check if an email address is a throwaway" with Free tier only (crawled 2026-12-09). Listings with no status monitor read "Watching for calls" until their call counts have been tracked long enough to judge.</sub>
 
 The same search from an AI agent:
 

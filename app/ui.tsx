@@ -1,5 +1,5 @@
 import type { Hit, Light } from '@/lib/search.ts';
-import { LIGHT_LABEL } from '@/lib/health.ts';
+import { lightLabel } from '@/lib/health.ts';
 
 const COVERS = ['#f4b6a8', '#bfd8cc', '#f1e3b8', '#a9cbc4', '#d9cfe8'];
 
@@ -27,7 +27,7 @@ export function Cover({ id, title, category, big = false, mini = false }: { id: 
 export function LightTag({ light, activityOnly }: { light: Light; activityOnly?: boolean }) {
   return (
     <span className={`light ${light}`}>
-      ● {LIGHT_LABEL[light]}{activityOnly && light !== 'unknown' ? ' · activity only' : ''}
+      ● {lightLabel(light, !!activityOnly)}
     </span>
   );
 }
@@ -51,7 +51,7 @@ export function Card({ hit }: { hit: Hit }) {
         <h3>{hit.title}</h3>
       </a>
       <p className="card-price">{hit.price}</p>
-      <LightTag light={hit.light} />
+      <LightTag light={hit.light} activityOnly={hit.activity_only} />
     </article>
   );
 }
