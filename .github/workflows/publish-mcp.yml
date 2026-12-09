@@ -1,0 +1,20 @@
+# Lists the live MCP server in the official MCP Registry (registry.modelcontextprotocol.io).
+# Manual only: publishing is public, so it runs when someone presses "Run workflow".
+name: publish-mcp
+
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # GitHub OIDC proves we own the io.github.anshika-sharma-ya namespace; no secret needed
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

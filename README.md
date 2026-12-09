@@ -81,6 +81,8 @@ The live server is `https://magicmarket1.vercel.app/mcp` (streamable HTTP, no au
 - `get_api(id)`
 - `similar_apis(id, limit?)`: alternatives to a listing, closest first, red lights left out
 
+Registry name: `io.github.anshika-sharma-ya/magicmarket` (see `server.json`). The `publish-mcp` workflow lists it in the [official MCP Registry](https://registry.modelcontextprotocol.io) when run by hand.
+
 | Client | How to add it |
 | --- | --- |
 | Claude Code | `claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp` |

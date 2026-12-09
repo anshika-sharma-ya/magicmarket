@@ -1,0 +1,13 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.anshika-sharma-ya/magicmarket",
+  "title": "MagicMarket",
+  "description": "Find APIs on API.market from a plain-English task, with price and a health light. Free, no key.",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://magicmarket1.vercel.app/mcp"
+    }
+  ]
+}

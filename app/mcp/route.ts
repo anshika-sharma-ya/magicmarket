@@ -6,7 +6,7 @@ import { search, getListing, related } from '@/lib/search.ts';
 export const dynamic = 'force-dynamic';
 
 function server() {
-  const s = new McpServer({ name: 'magicmarket', version: '0.1.0' });
+  const s = new McpServer({ name: 'magicmarket', version: '1.0.0' }); // keep in step with server.json
 
   s.registerTool('find_api', {
     title: 'Find an API',
