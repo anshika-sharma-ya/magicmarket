@@ -6,6 +6,12 @@ import { Cover, CardRow, LightTag, Stars } from '../../../ui.tsx';
 
 export const dynamic = 'force-dynamic';
 
+export async function generateMetadata({ params }: { params: Promise<{ workspace: string; slug: string }> }) {
+  const { workspace, slug } = await params;
+  const l = await getListing(`${workspace}/${slug}`);
+  return l ? { title: `${l.title} · MagicMarket`, description: `${l.price}. ${l.description.slice(0, 150)}` } : {};
+}
+
 const day = (d: Date | string | null) => (d ? new Date(d).toISOString().slice(0, 10) : 'not seen yet');
 
 export default async function ListingPage({ params }: { params: Promise<{ workspace: string; slug: string }> }) {

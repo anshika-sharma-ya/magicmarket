@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import { JetBrains_Mono } from 'next/font/google';
 import { Scene, SearchBox } from './ui.tsx';
 import { sql } from '@/lib/db.ts';
+import { SITE } from '@/lib/site.ts';
 import './globals.css';
 
 export const metadata = {
+  metadataBase: new URL(SITE),
   title: 'MagicMarket: find the right API in plain English',
   description: 'Search API.market listings by what you want to do, ranked by relevance, usage and health. Unofficial prototype.',
 };
