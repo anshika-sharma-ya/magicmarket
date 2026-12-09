@@ -26,6 +26,7 @@ create table if not exists listings (
   ) stored,
   crawled_at   timestamptz not null default now()
 );
+alter table listings add column if not exists api_prefix text; -- gateway path segment, often differs from slug
 create index if not exists listings_tsv on listings using gin (search_tsv);
 create index if not exists listings_embedding on listings using hnsw (embedding vector_cosine_ops);
 
@@ -114,11 +115,12 @@ pr as (
   group by t.listing_id
 ),
 -- shortcut: monitor names look like "/workspace/api-prefix/path" or a bare slug; matched by
--- workspace/slug or slug alone. Add a mapping table if a monitor lands on the wrong listing.
+-- workspace + api prefix, workspace/slug, or slug alone. Add a mapping table if a monitor lands on the wrong listing.
 km as (
   select l.id as listing_id, min(m.up_24h) as up_24h, bool_or(m.last_status = 0) as down
   from status_monitors m
   join listings l on l.id = split_part(ltrim(m.name, '/'), '/', 1) || '/' || split_part(ltrim(m.name, '/'), '/', 2)
+                  or (l.workspace = split_part(ltrim(m.name, '/'), '/', 1) and l.api_prefix = split_part(ltrim(m.name, '/'), '/', 2))
                   or (position('/' in m.name) = 0 and l.slug = m.name)
   group by l.id
 )

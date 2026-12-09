@@ -17,7 +17,7 @@ const listing = (id: string, title: string, description: string, total_calls: nu
   const [workspace, slug] = id.split('/');
   return {
     listing: { id, workspace, slug, title, description, categories: ['test'], tags: [], rating: null, review_count: 0,
-      total_calls, subscribers: 1, text_hash: id },
+      total_calls, subscribers: 1, text_hash: id, api_prefix: id === 'free/flights' ? 'flightapi' : null },
     plans: [{ name: 'Basic', monthly_usd: 0, included_calls: id.startsWith('free') ? 100 : 0, per_call_usd: 0.01 }],
     endpoints: [{ method: 'GET', path: '/x' }],
   };
@@ -88,12 +88,13 @@ test('query embeddings come from the cache', { skip }, async () => {
 
 test('API.market status monitors drive the light: down is red, passing is green', { skip }, async () => {
   await sql`insert into status_monitors (monitor_id, name, up_24h, last_status) values
-    (1, '/paid/stale/v1/track', 1, 1), (2, 'faceswap', 1, 0)`;
+    (1, '/paid/stale/v1/track', 1, 1), (2, 'faceswap', 1, 0), (3, '/free/flightapi/status', 0.97, 1)`;
   try {
     const lights = Object.fromEntries((await sql<{ listing_id: string; light: string }[]>`
       select listing_id, light from listing_health`).map((r) => [r.listing_id, r.light]));
     assert.equal(lights['paid/stale'], 'green', 'passing monitor overrides 40 quiet days');
     assert.equal(lights['paid/faceswap'], 'red', 'bare-slug monitor that is down');
+    assert.equal(lights['free/flights'], 'amber', 'monitor matched by api prefix, 97% up');
   } finally {
     await sql`delete from status_monitors`;
   }

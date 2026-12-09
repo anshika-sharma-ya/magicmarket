@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 export type Listing = {
   id: string; workspace: string; slug: string; title: string; description: string;
   categories: string[]; tags: string[]; rating: number | null; review_count: number;
-  total_calls: number; subscribers: number; text_hash: string;
+  total_calls: number; subscribers: number; text_hash: string; api_prefix: string | null;
 };
 export type Plan = { name: string; monthly_usd: number; included_calls: number; per_call_usd: number | null };
 export type Endpoint = { method: string; path: string };
@@ -63,6 +63,7 @@ export function parseProductPage(html: string): Parsed | null {
     review_count: reviews.length,
     total_calls: num(p.analytics?.[0]?.totalApiCalls),
     subscribers: num(p.analytics?.[0]?.totalSubscribers),
+    api_prefix: configs.find((c: any) => c.apiPrefix)?.apiPrefix ?? null,
     text_hash: createHash('sha1').update(embedText(partial)).digest('hex'),
   };
   return { listing, plans, endpoints };

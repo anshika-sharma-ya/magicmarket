@@ -6,14 +6,14 @@ export async function saveListing({ listing: l, plans, endpoints }: Parsed): Pro
   await sql.begin(async (tx) => {
     await tx`
       insert into listings (id, workspace, slug, title, description, categories, tags, rating, review_count,
-                            total_calls, subscribers, text_hash, crawled_at)
+                            total_calls, subscribers, text_hash, api_prefix, crawled_at)
       values (${l.id}, ${l.workspace}, ${l.slug}, ${l.title}, ${l.description}, ${l.categories}, ${l.tags},
-              ${l.rating}, ${l.review_count}, ${l.total_calls}, ${l.subscribers}, ${l.text_hash}, now())
+              ${l.rating}, ${l.review_count}, ${l.total_calls}, ${l.subscribers}, ${l.text_hash}, ${l.api_prefix}, now())
       on conflict (id) do update set
         title = excluded.title, description = excluded.description, categories = excluded.categories,
         tags = excluded.tags, rating = excluded.rating, review_count = excluded.review_count,
         total_calls = excluded.total_calls, subscribers = excluded.subscribers,
-        text_hash = excluded.text_hash, crawled_at = now()`;
+        text_hash = excluded.text_hash, api_prefix = excluded.api_prefix, crawled_at = now()`;
     await tx`delete from plans where listing_id = ${l.id}`;
     await tx`delete from endpoints where listing_id = ${l.id}`;
     if (plans.length) await tx`insert into plans ${tx(plans.map((p) => ({ listing_id: l.id, ...p })))} on conflict do nothing`;

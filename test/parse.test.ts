@@ -14,7 +14,7 @@ const product = {
   workspace: { slug: 'acme' },
   analytics: [{ totalApiCalls: 1200, totalSubscribers: 30, totalRevenue: 999 }],
   pricingPlans: [
-    { currentProductConfig: { name: 'Basic', access: 'public',
+    { currentProductConfig: { name: 'Basic', access: 'public', apiPrefix: 'flightapi',
       pricingPlanConfig: { aPILimitType: 'HARD', apiCallLimit: '400', subscriptionPricePerMonth: '0', apiSoftLimitOverHead: 0.001 },
       endpoints: [{ path: '/flights/{n}', requestType: 'get' }] } },
     { currentProductConfig: { name: 'PAYG', access: 'public',
@@ -28,6 +28,7 @@ test('parses a product page into listing, plans and endpoints', () => {
   const r = parseProductPage(page(product))!;
   assert.equal(r.listing.id, 'acme/flights');
   assert.equal(r.listing.total_calls, 1200);
+  assert.equal(r.listing.api_prefix, 'flightapi');
   assert.equal(r.listing.review_count, 2);
   assert.equal(r.listing.rating, 4);
   assert.ok(!JSON.stringify(r).includes('999'), 'revenue must never be kept');
