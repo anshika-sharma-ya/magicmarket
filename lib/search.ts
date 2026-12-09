@@ -125,6 +125,28 @@ export async function related({ categories = [], exclude = '', like = '', limit 
   return rows.map(toHit);
 }
 
+// All of one seller's listings, most used first. niche_rank = where the listing stands by calls among
+// itself and its 10 nearest listings by meaning (1 = most used); null until it has an embedding.
+export async function sellerListings(workspace: string): Promise<(Hit & { niche_rank: number | null })[]> {
+  const rows = await sql<(Omit<Hit, 'price' | 'url' | 'free_calls'> & { plans: PlanRow[]; niche_rank: number | null })[]>`
+    select l.id, l.title, l.workspace, left(l.description, 300) as description, l.categories,
+           l.rating, l.review_count, l.total_calls,
+           coalesce(h.light, 'unknown') as light, coalesce(h.activity_only, true) as activity_only, 0::float8 as score,
+           coalesce((select json_agg(json_build_object('monthly_usd', p.monthly_usd, 'included_calls', p.included_calls,
+                                                       'per_call_usd', p.per_call_usd))
+                     from plans p where p.listing_id = l.id), '[]') as plans,
+           case when l.embedding is not null then (
+             select 1 + count(*)::int from (
+               select o.total_calls from listings o
+               where o.id <> l.id and o.embedding is not null
+               order by o.embedding <=> l.embedding limit 10) n
+             where n.total_calls > l.total_calls) end as niche_rank
+    from listings l left join listing_health h on h.listing_id = l.id
+    where l.workspace = ${workspace}
+    order by l.total_calls desc, l.id`;
+  return rows.map(({ niche_rank, ...r }) => ({ ...toHit(r), niche_rank }));
+}
+
 // Categories for the filter menu, most used first.
 export async function topCategories(limit = 40): Promise<string[]> {
   const rows = await sql<{ c: string }[]>`

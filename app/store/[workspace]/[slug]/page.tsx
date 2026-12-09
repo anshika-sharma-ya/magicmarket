@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getListing, related } from '@/lib/search.ts';
 import { lightLabel } from '@/lib/health.ts';
+import { SITE } from '@/lib/site.ts';
 import { Cover, CardRow, LightTag, Stars } from '../../../ui.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ export default async function ListingPage({ params }: { params: Promise<{ worksp
             <span className="price-box">{l.price}</span>
           </div>
           <dl className="specs">
-            <dt>Seller</dt><dd>{l.workspace}</dd>
+            <dt>Seller</dt><dd><a href={`/seller/${l.workspace}`}>{l.workspace}</a></dd>
             <dt>Health</dt><dd><LightTag light={l.light} activityOnly={l.activity_only} /></dd>
             <dt>Calls</dt><dd>{l.total_calls.toLocaleString('en-US')}</dd>
             <dt>Subscribers</dt><dd>{l.subscribers.toLocaleString('en-US')}</dd>
@@ -62,7 +63,7 @@ export default async function ListingPage({ params }: { params: Promise<{ worksp
               <dd>{l.status_up_24h == null ? 'not monitored' : `${(l.status_up_24h * 100).toFixed(1)}%`}</dd>
               <dt>Last crawled</dt><dd>{day(l.crawled_at)}</dd>
             </dl>
-            <p className="quiet" style={{ margin: 0 }}>Embed the badge: <code>{`![health](https://<your-domain>${badge})`}</code></p>
+            <p className="quiet" style={{ margin: 0 }}>Embed the badge: <code>{`![health](${SITE}${badge})`}</code></p>
           </div>
         </section>
         <section>

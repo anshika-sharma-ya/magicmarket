@@ -37,6 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <a href="/">Search</a>
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a>
               <a href={`${REPO}#use-it-from-an-ai-agent`}>For agents (MCP)</a>
+              <a href="/sellers">For sellers</a>
             </nav>
             <div className="top-search"><SearchBox /></div>
           </header>

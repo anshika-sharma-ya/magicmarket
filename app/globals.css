@@ -115,6 +115,9 @@ main { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 40
 .specs dd { margin: 0; }
 .desc { font-size: 13px; max-height: 14em; overflow: auto; background: var(--card); border-radius: 10px; padding: 12px 16px; white-space: pre-line; }
 .compare { overflow-x: auto; }
+.snippet { font-size: 10px; word-break: break-all; }
+.seller-head { margin: 8px 0 16px; }
+.seller-head .tagline { margin: 0; text-align: left; max-width: none; }
 .compare table { min-width: 560px; }
 .compare tbody th { white-space: nowrap; }
 .compare thead a { font-size: 13px; color: var(--ink); }

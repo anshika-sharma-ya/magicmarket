@@ -11,7 +11,7 @@ if (url) {
 
 const { sql } = await import('../lib/db.ts');
 const { saveListing } = await import('../lib/save.ts');
-const { search, getListing, related, queryVector } = await import('../lib/search.ts');
+const { search, getListing, related, queryVector, sellerListings } = await import('../lib/search.ts');
 
 const listing = (id: string, title: string, description: string, total_calls: number) => {
   const [workspace, slug] = id.split('/');
@@ -87,6 +87,9 @@ test('similar APIs are ordered by embedding distance', { skip }, async () => {
   await sql`update listings set embedding = ${at(5)}::vector where id = 'paid/faceswap'`;
   // stale is closest but red, so faceswap is the only alternative
   assert.deepEqual((await related({ like: 'free/flights', exclude: 'free/flights' })).map((h) => h.id), ['paid/faceswap']);
+  // seller page: most used first; faceswap (50 calls) ranks 2nd of its niche behind flights, stale 3rd
+  const paid = await sellerListings('paid');
+  assert.deepEqual(paid.map((h) => [h.id, h.niche_rank]), [['paid/faceswap', 2], ['paid/stale', 3]]);
   await sql`update listings set embedding = null`;
 });
 

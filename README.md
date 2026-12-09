@@ -37,6 +37,7 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | Search | Hybrid: Postgres full-text + pgvector (384-dim embeddings from a free local model, all-MiniLM-L6-v2), merged with reciprocal rank fusion |
 | Filters | Free tier only, max price per call, category |
 | Compare | Each API page links to `/compare`, which shows the API side by side with up to 3 similar APIs (price, health, usage, rating) |
+| Sellers | `/sellers`: a seller types their workspace and sees every API they sell with its light, its rank by calls among 10 similar APIs, and a README badge |
 | Agent tools | 3 MCP tools: `find_api`, `get_api`, `similar_apis` |
 | Health signals | 3: API.market status page (hourly, free), paid probes (hourly, budget-capped), call growth (daily) |
 | Search quality | 30 labelled queries in `eval/queries.json`, run with `npm run eval` |
