@@ -2,8 +2,8 @@ name: jobs
 
 on:
   schedule:
-    - cron: '0 2 * * *'   # crawl + embed, nightly 02:00 UTC
-    - cron: '15 * * * *'  # probe, hourly
+    - cron: '7 2 * * *'   # crawl + embed, nightly 02:07 UTC (off the hour: GitHub drops many on-the-hour runs)
+    - cron: '17 * * * *'  # probe, hourly
   workflow_dispatch:
     inputs:
       job:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   crawl:
-    if: github.event.schedule == '0 2 * * *' || inputs.job == 'crawl'
+    if: github.event.schedule == '7 2 * * *' || inputs.job == 'crawl'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -46,7 +46,7 @@ jobs:
       - run: npm run embed
 
   probe:
-    if: github.event.schedule == '15 * * * *' || inputs.job == 'probe'
+    if: github.event.schedule == '17 * * * *' || inputs.job == 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

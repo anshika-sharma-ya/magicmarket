@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { JetBrains_Mono } from 'next/font/google';
 import { Scene, SearchBox } from './ui.tsx';
+import { sql } from '@/lib/db.ts';
 import './globals.css';
 
 export const metadata = {
@@ -12,7 +13,20 @@ const mono = JetBrains_Mono({ weight: ['400', '700', '800'], subsets: ['latin'],
 
 const REPO = 'https://github.com/anshika-sharma-ya/magicmarket';
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// "Listings updated 3 hours ago"; empty when the database can't be reached (e.g. prerendering at build).
+async function freshness(): Promise<string> {
+  try {
+    const [{ at }] = await sql<{ at: Date | null }[]>`select max(crawled_at) as at from listings`;
+    if (!at) return '';
+    const h = Math.floor((Date.now() - at.getTime()) / 3_600_000);
+    return `Listings updated ${h < 1 ? 'within the hour' : h === 1 ? '1 hour ago' : `${h} hours ago`}.`;
+  } catch {
+    return '';
+  }
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const updated = await freshness();
   return (
     <html lang="en" className={mono.variable}>
       <body>
@@ -35,7 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a><br />
               <a href={REPO}>Source code</a>
             </div>
-            <p className="quiet">Unofficial prototype, not affiliated with API.market. Data from public API.market listings.</p>
+            <p className="quiet">Unofficial prototype, not affiliated with API.market. Data from public API.market listings. {updated}</p>
           </footer>
         </div>
       </body>
