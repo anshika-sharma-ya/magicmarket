@@ -1,13 +1,23 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-// Home page background: API tokens drift upward all the time; near the cursor they wire up to it
-// and the cursor leaves a trail of packets. Static frame only when the user prefers reduced motion.
-const TOKENS = ['GET', 'POST', 'PUT', 'DELETE', '{ }', '[ ]', '200', '201', '404', '429', '/v1', 'JSON', '=>', 'x-api-key', '?q=', 'MCP'];
-const INK = '18, 51, 45';
-const CORAL = '232, 97, 90';
+// Home page background: "packet fish" built from tiles of API characters swim on smooth paths,
+// swerve away from the cursor and make room around the search box. Reduced motion: one still frame.
+const CHARS = '{}[]<>/#?=&:;01GETPOSTJSON200404'.split('');
+const CELL = 12;
+// Body width in cells from head to tail; the last ones flare into a tail fin.
+const PROFILE = [3, 5, 6, 7, 7, 7, 6, 6, 5, 4, 3, 2, 2, 1, 2, 4, 5];
+const SKINS = [
+  { base: '120, 134, 130', spot: '232, 97, 90' },  // grey with coral spots
+  { base: '79, 127, 116', spot: '241, 227, 184' }, // teal with sand spots
+  { base: '196, 160, 70', spot: '150, 112, 40' },  // gold
+  { base: '232, 97, 90', spot: '18, 51, 45' },     // coral with ink spots
+];
 
-type P = { x: number; y: number; vx: number; vy: number; t: string; a: number; phase: number };
+type Fish = {
+  segs: { x: number; y: number }[]; angle: number; speed: number; seed: number;
+  skin: (typeof SKINS)[number]; cells: { ch: string; spot: boolean }[][];
+};
 
 export function ApiField() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -17,66 +27,114 @@ export function ApiField() {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, raf = 0;
-    let ps: P[] = [];
+    let w = 0, h = 0, raf = 0, frame = 0;
+    let fish: Fish[] = [];
+    let box = { x: 0, y: 0, w: 0, h: 0 };
     const mouse = { x: -1e4, y: -1e4 };
-    const trail: { x: number; y: number; life: number }[] = [];
 
-    const make = (y?: number): P => ({
-      x: Math.random() * w, y: y ?? Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.2, vy: -(0.15 + Math.random() * 0.35),
-      t: TOKENS[Math.floor(Math.random() * TOKENS.length)], a: 0.15 + Math.random() * 0.25, phase: Math.random() * 6.28,
-    });
+    const spawn = (i: number, n: number): Fish => {
+      const x = ((i + 0.5) / n) * w, y = (i % 2 ? 0.75 : 0.25) * h, angle = Math.random() * Math.PI * 2;
+      return {
+        segs: PROFILE.map((_, k) => ({ x: x - Math.cos(angle) * k * CELL, y: y - Math.sin(angle) * k * CELL })),
+        angle, speed: 0.7 + Math.random() * 0.5, seed: Math.random() * 1000, skin: SKINS[i % SKINS.length],
+        cells: PROFILE.map((wd) => Array.from({ length: wd }, () => ({
+          ch: CHARS[Math.floor(Math.random() * CHARS.length)], spot: Math.random() < 0.3,
+        }))),
+      };
+    };
+
+    const measure = () => {
+      // Keep clear of the headline and the search box, so both stay readable.
+      const t = document.querySelector('.hero h1')?.getBoundingClientRect();
+      const r = document.querySelector('.hero .searchbox')?.getBoundingClientRect();
+      if (!t || !r) { box = { x: 0, y: 0, w: 0, h: 0 }; return; }
+      const x = Math.min(t.left, r.left) - 30, y = t.top - 30;
+      box = { x, y, w: Math.max(t.right, r.right) + 30 - x, h: r.bottom + 30 - y };
+    };
+
+    // Turn the heading toward `target` by at most `k` radians.
+    const steer = (f: Fish, target: number, k: number) => {
+      const d = Math.atan2(Math.sin(target - f.angle), Math.cos(target - f.angle));
+      f.angle += Math.max(-k, Math.min(k, d));
+    };
+
+    const swim = (f: Fish, t: number) => {
+      const head = f.segs[0];
+      f.angle += Math.sin(t / 2400 + f.seed) * 0.012; // lazy wandering
+      const dm = Math.hypot(head.x - mouse.x, head.y - mouse.y);
+      if (dm < 170) steer(f, Math.atan2(head.y - mouse.y, head.x - mouse.x), 0.09);
+      const cx = Math.max(box.x, Math.min(head.x, box.x + box.w)), cy = Math.max(box.y, Math.min(head.y, box.y + box.h));
+      if (box.w && Math.hypot(head.x - cx, head.y - cy) < 40) steer(f, Math.atan2(head.y - (box.y + box.h / 2), head.x - (box.x + box.w / 2)), 0.08);
+      const m = 60;
+      if (head.x < m || head.x > w - m || head.y < m || head.y > h - m) steer(f, Math.atan2(h / 2 - head.y, w / 2 - head.x), 0.04);
+      const fast = dm < 170 ? 2.2 : 1;
+      head.x += Math.cos(f.angle) * f.speed * fast;
+      head.y += Math.sin(f.angle) * f.speed * fast;
+      // Each segment follows the one ahead at a fixed distance.
+      for (let k = 1; k < f.segs.length; k++) {
+        const a = f.segs[k - 1], b = f.segs[k];
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        b.x = a.x + ((b.x - a.x) / d) * CELL * 0.8;
+        b.y = a.y + ((b.y - a.y) / d) * CELL * 0.8;
+      }
+    };
+
+    const paint = (f: Fish, t: number) => {
+      ctx.font = '700 9px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const seen = new Set<number>(); // tiles snap to a grid, like the reference; draw each grid cell once
+      for (let k = 0; k < f.segs.length; k++) {
+        const a = f.segs[Math.max(0, k - 1)], b = f.segs[Math.min(f.segs.length - 1, k + 1)];
+        const dir = Math.atan2(a.y - b.y, a.x - b.x);
+        const wd = PROFILE[k];
+        const wave = Math.sin(t / 220 + k * 0.5 + f.seed) * k * 0.25; // body ripple, stronger toward the tail
+        for (let j = 0; j < wd; j++) {
+          const off = (j - (wd - 1) / 2) * CELL * 0.8 + wave;
+          const x = Math.round((f.segs[k].x - Math.sin(dir) * off) / CELL) * CELL, y = Math.round((f.segs[k].y + Math.cos(dir) * off) / CELL) * CELL;
+          if (seen.has(x * 4096 + y)) continue;
+          seen.add(x * 4096 + y);
+          const c = f.cells[k][j];
+          const rgb = c.spot ? f.skin.spot : f.skin.base;
+          ctx.fillStyle = `rgba(${rgb}, 0.3)`;
+          ctx.fillRect(x - CELL / 2 + 1, y - CELL / 2 + 1, CELL - 2, CELL - 2);
+          ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+          ctx.fillText(c.ch, x, y + 0.5);
+        }
+      }
+    };
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, w, h);
+      if (!still && ++frame % 30 === 0) measure();
+      for (const f of fish) {
+        if (!still) swim(f, t);
+        if (!still && Math.random() < 0.02) { // a character flickers now and then, like data passing through
+          const row = f.cells[Math.floor(Math.random() * f.cells.length)];
+          row[Math.floor(Math.random() * row.length)].ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+        }
+        paint(f, t);
+      }
+      if (!still) raf = requestAnimationFrame(draw);
+    };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ps = Array.from({ length: Math.round(Math.min(70, (w * h) / 22000)) }, () => make());
+      const n = w < 700 ? 3 : 5;
+      fish = Array.from({ length: n }, (_, i) => spawn(i, n));
+      measure();
       if (still) draw(0);
     };
 
-    const draw = (time: number) => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.font = '600 12px ui-monospace, Menlo, monospace';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (const p of ps) {
-        const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
-        if (!still) {
-          if (d < 140 && d > 1) { p.x += (dx / d) * 0.6; p.y += (dy / d) * 0.6; } // nudge away from the cursor
-          p.x += p.vx + Math.sin(time / 1500 + p.phase) * 0.15; p.y += p.vy;
-          if (p.y < -20) Object.assign(p, make(h + 20));
-          if (p.x < -40) p.x = w + 40; else if (p.x > w + 40) p.x = -40;
-        }
-        if (d < 180) {
-          ctx.strokeStyle = `rgba(${CORAL}, ${(1 - d / 180) * 0.6})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        }
-        ctx.fillStyle = d < 180 ? `rgba(${CORAL}, 0.9)` : `rgba(${INK}, ${p.a})`;
-        ctx.fillText(p.t, p.x, p.y);
-      }
-      for (let i = trail.length - 1; i >= 0; i--) {
-        const q = trail[i];
-        q.life -= 0.025; q.y -= 0.3;
-        if (q.life <= 0) { trail.splice(i, 1); continue; }
-        ctx.fillStyle = i % 2 ? `rgba(${CORAL}, ${q.life})` : `rgba(241, 227, 184, ${q.life})`;
-        ctx.fillRect(Math.round(q.x) - 3, Math.round(q.y) - 3, 6, 6);
-      }
-      if (!still) raf = requestAnimationFrame(draw);
-    };
-
-    const move = (e: PointerEvent) => {
-      if (Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y) > 14 && !still) trail.push({ x: e.clientX, y: e.clientY, life: 1 });
-      if (trail.length > 40) trail.shift();
-      mouse.x = e.clientX; mouse.y = e.clientY;
-    };
+    const move = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
     const leave = () => { mouse.x = mouse.y = -1e4; };
 
     resize();
-    raf = requestAnimationFrame(draw);
+    if (!still) raf = requestAnimationFrame(draw);
     window.addEventListener('resize', resize);
+    window.addEventListener('scroll', measure, { passive: true });
     if (!still) {
       window.addEventListener('pointermove', move);
       document.documentElement.addEventListener('pointerleave', leave);
@@ -84,6 +142,7 @@ export function ApiField() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', measure);
       window.removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', leave);
     };
