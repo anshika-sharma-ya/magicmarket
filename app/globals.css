@@ -166,3 +166,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--sage-2); bor
 .add-api li a { display: block; padding: 6px 16px; text-decoration: none; color: var(--ink); font-size: 13px; }
 .add-api li a:hover { background: var(--pill); }
 .add-api .sub { color: var(--quiet); font-size: 11px; }
+
+/* keep hero text readable when a plug drifts behind it */
+.hero h1, .hero .tagline, .features li { position: relative; z-index: 1; background: rgba(211, 228, 220, .9); border-radius: 12px; }
+.hero .tagline, .features li { padding: 4px 8px; }
