@@ -125,8 +125,19 @@ export async function related({ categories = [], exclude = '', like = '', limit 
   return rows.map(toHit);
 }
 
-// All of one seller's listings, most used first. niche_rank = where the listing stands by calls among
-// itself and its 10 nearest listings by meaning (1 = most used); null until it has an embedding.
+// niche_rank = where a listing stands by calls among itself and its 10 nearest listings by meaning
+// (1 = most used); null without an embedding. Stored after each embed run: per request it took 13 s for big sellers.
+export async function refreshNicheRanks(): Promise<void> {
+  await sql`
+    update listings l set niche_rank = case when l.embedding is not null then (
+      select 1 + count(*)::int from (
+        select o.total_calls from listings o
+        where o.id <> l.id and o.embedding is not null
+        order by o.embedding <=> l.embedding limit 10) n
+      where n.total_calls > l.total_calls) end`;
+}
+
+// All of one seller's listings, most used first.
 export async function sellerListings(workspace: string): Promise<(Hit & { niche_rank: number | null })[]> {
   const rows = await sql<(Omit<Hit, 'price' | 'url' | 'free_calls'> & { plans: PlanRow[]; niche_rank: number | null })[]>`
     select l.id, l.title, l.workspace, left(l.description, 300) as description, l.categories,
@@ -135,12 +146,7 @@ export async function sellerListings(workspace: string): Promise<(Hit & { niche_
            coalesce((select json_agg(json_build_object('monthly_usd', p.monthly_usd, 'included_calls', p.included_calls,
                                                        'per_call_usd', p.per_call_usd))
                      from plans p where p.listing_id = l.id), '[]') as plans,
-           case when l.embedding is not null then (
-             select 1 + count(*)::int from (
-               select o.total_calls from listings o
-               where o.id <> l.id and o.embedding is not null
-               order by o.embedding <=> l.embedding limit 10) n
-             where n.total_calls > l.total_calls) end as niche_rank
+           l.niche_rank
     from listings l left join listing_health h on h.listing_id = l.id
     where l.workspace = ${workspace}
     order by l.total_calls desc, l.id`;

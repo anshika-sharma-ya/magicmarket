@@ -2,6 +2,7 @@
 import { sql } from '../lib/db.ts';
 import { embed, toVector } from '../lib/embed.ts';
 import { embedText } from '../lib/parse.ts';
+import { refreshNicheRanks } from '../lib/search.ts';
 
 const BATCH = 32;
 let done = 0;
@@ -18,4 +19,5 @@ for (;;) {
   console.log(`embedded ${done}`);
 }
 console.log(`done, ${done} listings embedded`);
+await refreshNicheRanks(); // call counts change nightly even when no text did
 await sql.end();
