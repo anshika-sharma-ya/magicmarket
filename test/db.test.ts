@@ -7,7 +7,6 @@ const url = process.env.TEST_DATABASE_URL;
 const skip = !url && 'TEST_DATABASE_URL not set';
 if (url) {
   process.env.DATABASE_URL = url;
-  delete process.env.API_MARKET_KEY; // search must fall back to full-text without a key
 }
 
 const { sql } = await import('../lib/db.ts');
@@ -37,7 +36,7 @@ before(async () => {
 });
 after(() => sql.end());
 
-test('full-text search finds the right API without an embedding key', { skip }, async () => {
+test('full-text search finds the right API when listings have no embeddings', { skip }, async () => {
   const hits = await search('flight status by number');
   assert.equal(hits[0].id, 'free/flights');
   assert.ok(!hits.some((h) => h.id === 'paid/faceswap'));
@@ -71,16 +70,10 @@ test('related lists most-used listings, skipping red ones and the listing itself
   assert.deepEqual((await related({ categories: ['test'], exclude: 'free/flights' })).map((h) => h.id), ['paid/faceswap']);
 });
 
-test('query embeddings come from the cache, and stop at the daily cap', { skip }, async () => {
+test('query embeddings come from the cache', { skip }, async () => {
   const v = `[${Array(384).fill(0.1).join(',')}]`;
   await sql`insert into query_cache (q, embedding) values ('flight status', ${v}::vector)`;
   assert.ok(await queryVector('  Flight   STATUS '), 'normalised query hits the cache');
-  process.env.EMBED_DAILY_CAP = '0';
-  try {
-    assert.equal(await queryVector('something new'), null, 'cap reached: no paid call');
-  } finally {
-    delete process.env.EMBED_DAILY_CAP;
-  }
 });
 
 test('API.market status monitors drive the light: down is red, passing is green', { skip }, async () => {

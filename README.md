@@ -34,13 +34,13 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | | |
 | --- | --- |
 | Catalog | Every product page in API.market's sitemap (about 2,400 listings), crawled nightly |
-| Search | Hybrid: Postgres full-text + pgvector (384-dim embeddings), merged with reciprocal rank fusion |
+| Search | Hybrid: Postgres full-text + pgvector (384-dim embeddings from a free local model, all-MiniLM-L6-v2), merged with reciprocal rank fusion |
 | Filters | Free tier only, max price per call, category |
 | Agent tools | 2 MCP tools: `find_api`, `get_api` |
 | Health signals | 3: API.market status page (hourly, free), paid probes (hourly, budget-capped), call growth (daily) |
 | Search quality | 30 labelled queries in `eval/queries.json`, run with `npm run eval` |
 | Tests | 13 (6 unit, 7 database tests that run with `TEST_DATABASE_URL`) |
-| Cost guards | Query embeddings capped at 2,000/day (`EMBED_DAILY_CAP`), probes stop at $5/month (`PROBE_MONTHLY_BUDGET_USD`) |
+| Cost guards | Embeddings are free (run locally); probes stop at $5/month (`PROBE_MONTHLY_BUDGET_USD`) |
 
 ## Why it works better than the marketplace's own search
 
@@ -51,7 +51,7 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | Price | Open each listing to compare plans | One comparable line per result: free calls, cheapest per-call price, cheapest monthly plan |
 | Is it alive? | Not shown | A health light per listing, from live status checks, probes or call growth, with a badge you can embed |
 | For AI agents | Scrape the site | A remote MCP server; the website and `/mcp` call the same `search()` function |
-| When things fail | Search breaks | If the embedding call fails or the daily cap is hit, search falls back to full-text instead of erroring |
+| When things fail | Search breaks | If the embedding model can't load, search falls back to full-text instead of erroring |
 | Data care | Varies | Respects `robots.txt` and `Crawl-delay: 1`; never stores the revenue figure that listing pages expose |
 
 How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -70,7 +70,7 @@ npm run embed                     # embed new or changed listings
 npm run dev                       # http://localhost:3000
 ```
 
-Without `API_MARKET_KEY`, search still works using full-text only.
+Search needs no API key: embeddings run locally. `API_MARKET_KEY` is only used by the health prober.
 
 ## Use it from an AI agent
 
@@ -88,13 +88,13 @@ The live server is `https://magicmarket1.vercel.app/mcp` (streamable HTTP, no au
 
 ## Deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fanshika-sharma-ya%2Fmagicmarket&env=DATABASE_URL,API_MARKET_KEY&envDescription=Neon%20connection%20string%20and%20your%20API.market%20key&project-name=magicmarket)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fanshika-sharma-ya%2Fmagicmarket&env=DATABASE_URL&envDescription=Neon%20connection%20string&project-name=magicmarket)
 
-The button does step 2 for you; steps 1 and 3 are still needed. Optional: set `EMBED_DAILY_CAP` to change the daily limit on paid query embeddings (default 2000).
+The button does step 2 for you; steps 1 and 3 are still needed.
 
 1. Create a Neon Postgres database and copy its connection string.
-2. Import this repo in Vercel and set `DATABASE_URL` and `API_MARKET_KEY` as environment variables.
-3. In GitHub, add the same two values under Settings → Secrets and variables → Actions. The `jobs` workflow then crawls nightly and probes hourly. Run it once by hand from the Actions tab to fill the database.
+2. Import this repo in Vercel and set `DATABASE_URL` as an environment variable.
+3. In GitHub, add `DATABASE_URL` (and `API_MARKET_KEY` if you want paid health probes) under Settings → Secrets and variables → Actions. The `jobs` workflow then crawls nightly and probes hourly. Run it once by hand from the Actions tab to fill the database.
 
 ## Health probes
 

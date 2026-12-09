@@ -24,7 +24,7 @@ Data flows one way. The database is the only shared state; the website and the M
 | Path | What |
 | --- | --- |
 | `app/` | Next.js pages and routes: search page, listing page, `/api/search`, `/badge/...svg`, `/mcp` |
-| `lib/` | Shared code: `db`, `apimarket` (gateway client and embeddings), `parse` (product page → rows), `save`, `search`, `filters`, `health` |
+| `lib/` | Shared code: `db`, `apimarket` (gateway client), `embed` (local embedding model), `parse` (product page → rows), `save`, `search`, `filters`, `health` |
 | `scripts/` | Jobs run by GitHub Actions: `migrate`, `crawl`, `embed`, `probe`; plus `eval` for search quality |
 | `test/` | Unit tests, and database tests that run when `TEST_DATABASE_URL` is set |
 | `db/schema.sql` | Tables, indexes and health views |
@@ -49,16 +49,16 @@ Data flows one way. The database is the only shared state; the website and the M
 | `probe_targets` | endpoint we call to check health |
 | `probes` | one probe run: status, latency, ok |
 | `status_monitors` | API.market's own uptime monitors: 24h uptime, last status |
-| `query_cache`, `embed_usage` | cached query embeddings and paid embedding calls per day |
+| `query_cache` | cached query embeddings |
 
 ## Search
 
 1. Postgres full-text search and pgvector nearest neighbours, merged with reciprocal rank fusion.
 2. Filters first: free tier only, max price per call, category.
 3. Small boosts for calls (log), rating and health. Red health is pushed down, never removed.
-4. If the embedding call fails, search falls back to full-text only.
+4. If the embedding model can't load, search falls back to full-text only.
 
-Embeddings come from the Text2Embed API on API.market (`/v1/embeddings`, 384 dimensions), so the whole project runs on one API.market key.
+Embeddings are free: all-MiniLM-L6-v2 (384 dimensions) runs locally through transformers.js, in the nightly job for listings and in the server for queries. The 23 MB model downloads from Hugging Face on first use and is cached in `/tmp`. Repeat queries come from `query_cache`. The API.market key is only used for health probes.
 
 ## Health
 
@@ -75,6 +75,5 @@ The status page is checked first, then probes, then activity. A passing status m
 | Variable | Used by |
 | --- | --- |
 | `DATABASE_URL` | everything |
-| `API_MARKET_KEY` | embedder, search, prober |
+| `API_MARKET_KEY` | prober only (optional) |
 | `PROBE_MONTHLY_BUDGET_USD` | prober: stops when this month's probe spend would pass it (default 5) |
-| `EMBED_DAILY_CAP` | search: paid query embeddings per day before falling back to full-text (default 2000, about $1). Repeat queries are served from `query_cache` for free |

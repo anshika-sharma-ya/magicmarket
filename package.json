@@ -16,6 +16,7 @@
     "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "next": "^16.5.1",
     "postgres": "^4.3.0",

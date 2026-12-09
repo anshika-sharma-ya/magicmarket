@@ -1,5 +1,5 @@
 import { sql } from './db.ts';
-import { embed, toVector } from './apimarket.ts';
+import { embed, toVector } from './embed.ts';
 
 export type Filters = { freeOnly?: boolean; maxPerCallUsd?: number; category?: string; limit?: number };
 export type Light = 'green' | 'amber' | 'red' | 'unknown';
@@ -24,19 +24,11 @@ export function priceSummary(plans: PlanRow[]): string {
   return parts.join(' · ') || 'see listing';
 }
 
-// Cached query embedding. Past EMBED_DAILY_CAP paid calls a day it returns null (full-text only),
-// so a busy or abused public endpoint cannot drain the API.market wallet.
-export async function queryVector(query: string): Promise<string | null> {
+// Query embedding, cached so repeat queries skip the model.
+export async function queryVector(query: string): Promise<string> {
   const key = query.trim().toLowerCase().replace(/\s+/g, ' ');
   const [hit] = await sql<{ v: string }[]>`select embedding::text as v from query_cache where q = ${key}`;
   if (hit) return hit.v;
-  const cap = Number(process.env.EMBED_DAILY_CAP ?? 2000);
-  const [used] = await sql<{ calls: number }[]>`
-    insert into embed_usage (day, calls) values (current_date, 1)
-    on conflict (day) do update set calls = embed_usage.calls + 1
-    where embed_usage.calls < ${cap}
-    returning calls`;
-  if (!used) return null;
   const v = toVector((await embed([key]))[0]);
   await sql`insert into query_cache (q, embedding) values (${key}, ${v}::vector) on conflict (q) do nothing`;
   return v;

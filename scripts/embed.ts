@@ -1,6 +1,6 @@
 // After each crawl: embed listings whose searchable text changed since their last embedding.
 import { sql } from '../lib/db.ts';
-import { embed, toVector } from '../lib/apimarket.ts';
+import { embed, toVector } from '../lib/embed.ts';
 import { embedText } from '../lib/parse.ts';
 
 const BATCH = 32;

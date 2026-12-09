@@ -15,17 +15,3 @@ export async function callGateway(path: string, init: RequestInit = {}): Promise
     signal: init.signal ?? AbortSignal.timeout(30_000),
   });
 }
-
-// Text2Embed on API.market: OpenAI-style /v1/embeddings, 384 dimensions.
-export async function embed(texts: string[]): Promise<number[][]> {
-  const r = await callGateway('/pramod-shinde-05/text2embed/v1/embeddings', {
-    method: 'POST',
-    body: JSON.stringify({ input: texts }),
-  });
-  if (!r.ok) throw new Error(`embeddings failed ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  const j = (await r.json()) as { data: { embedding: number[] }[] };
-  if (j.data?.length !== texts.length) throw new Error('embeddings: wrong number of vectors returned');
-  return j.data.map((d) => d.embedding);
-}
-
-export const toVector = (v: number[]) => `[${v.join(',')}]`;
