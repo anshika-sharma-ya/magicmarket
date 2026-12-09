@@ -146,3 +146,23 @@ code { font-family: var(--mono); font-size: 12px; background: var(--sage-2); bor
   .scene { height: auto; margin-top: 0; }
   .foot { grid-template-columns: 1fr; padding: 0 16px 18px; }
 }
+
+/* compare */
+.compare thead th { vertical-align: bottom; position: relative; padding-right: 22px; }
+.compare tbody th { position: sticky; left: 0; background: var(--card); z-index: 1; }
+.compare .sub { display: block; font-size: 11px; color: var(--quiet); font-weight: 400; margin-top: 2px; }
+.compare .remove { position: absolute; top: 4px; right: 4px; text-decoration: none; color: var(--quiet); font-size: 14px; line-height: 1; }
+.compare .remove:hover { color: var(--coral); }
+.compare td.win { background: #e3f1e6; }
+.badge-best { display: inline-block; margin: 4px 0 0 6px; font-size: 10px; background: #15803d; color: #fff; border-radius: 999px; padding: 1px 8px; }
+.calc { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+.calc input[type=range] { flex: 1; min-width: 160px; accent-color: var(--coral); }
+.calc input[type=number] { width: 110px; font: inherit; border: 0; border-radius: 999px; background: var(--pill); padding: 6px 12px; }
+.presets { display: flex; gap: 6px; }
+.presets button { font: inherit; font-size: 12px; border: 0; border-radius: 999px; background: var(--pill); padding: 6px 12px; cursor: pointer; }
+.presets button.on, .presets button:hover { background: var(--coral); color: #fff; }
+.add-api { margin-top: 12px; max-width: 520px; }
+.add-api ul { list-style: none; margin: 6px 0 0; padding: 6px 0; background: var(--card); border-radius: 10px; }
+.add-api li a { display: block; padding: 6px 16px; text-decoration: none; color: var(--ink); font-size: 13px; }
+.add-api li a:hover { background: var(--pill); }
+.add-api .sub { color: var(--quiet); font-size: 11px; }

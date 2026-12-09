@@ -1,4 +1,5 @@
 import { sql } from './db.ts';
+import { noEmoji } from './cost.ts';
 
 export type Filters = { freeOnly?: boolean; maxPerCallUsd?: number; category?: string; limit?: number };
 export type Light = 'green' | 'amber' | 'red' | 'unknown';
@@ -97,6 +98,7 @@ export async function search(q: string, f: Filters = {}): Promise<Hit[]> {
 function toHit({ plans, ...r }: Omit<Hit, 'price' | 'url' | 'free_calls'> & { plans: PlanRow[] }): Hit {
   return {
     ...r,
+    title: noEmoji(r.title),
     total_calls: Number(r.total_calls),
     price: priceSummary(plans),
     free_calls: Math.max(0, ...plans.filter((p) => Number(p.monthly_usd) === 0).map((p) => Number(p.included_calls))),
@@ -174,7 +176,7 @@ export async function getListing(id: string) {
   const endpoints = await sql<{ method: string; path: string }[]>`
     select method, path from endpoints where listing_id = ${id} order by path, method`;
   return {
-    id: l.id as string, title: l.title as string, workspace: l.workspace as string, description: l.description as string,
+    id: l.id as string, title: noEmoji(l.title as string), workspace: l.workspace as string, description: l.description as string,
     categories: l.categories as string[], tags: l.tags as string[], rating: l.rating as number | null,
     review_count: l.review_count as number, total_calls: Number(l.total_calls), subscribers: l.subscribers as number,
     crawled_at: l.crawled_at as Date, light: l.light as Light, activity_only: l.activity_only as boolean,
