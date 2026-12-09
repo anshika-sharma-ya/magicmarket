@@ -48,12 +48,15 @@ export function ApiField() {
     };
 
     const measure = () => {
-      // Keep clear of the headline and the search box, so both stay readable.
+      // Keep clear of the headline, search box and feature notes, so all stay readable.
+      // Coordinates are relative to the canvas, which covers the hero band only.
+      const c = canvas.getBoundingClientRect();
       const t = document.querySelector('.hero h1')?.getBoundingClientRect();
       const r = document.querySelector('.hero .searchbox')?.getBoundingClientRect();
       if (!t || !r) { box = { x: 0, y: 0, w: 0, h: 0 }; return; }
-      const x = Math.min(t.left, r.left) - 30, y = t.top - 30;
-      box = { x, y, w: Math.max(t.right, r.right) + 30 - x, h: r.bottom + 30 - y };
+      const x = Math.min(t.left, r.left) - 30 - c.left, y = t.top - 30 - c.top;
+      const bottom = document.querySelector('.hero .features')?.getBoundingClientRect().bottom ?? r.bottom;
+      box = { x, y, w: Math.max(t.right, r.right) + 30 - c.left - x, h: bottom + 20 - c.top - y };
     };
 
     // Turn the heading toward `target` by at most `k` radians.
@@ -126,7 +129,8 @@ export function ApiField() {
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
+      const c = canvas.getBoundingClientRect();
+      w = c.width; h = c.height;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = w < 700 ? 3 : 5;
@@ -135,13 +139,15 @@ export function ApiField() {
       if (still) draw(0);
     };
 
-    const move = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+    const move = (e: PointerEvent) => {
+      const c = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - c.left; mouse.y = e.clientY - c.top;
+    };
     const leave = () => { mouse.x = mouse.y = -1e4; };
 
     resize();
     if (!still) raf = requestAnimationFrame(draw);
     window.addEventListener('resize', resize);
-    window.addEventListener('scroll', measure, { passive: true });
     if (!still) {
       window.addEventListener('pointermove', move);
       document.documentElement.addEventListener('pointerleave', leave);
@@ -149,7 +155,6 @@ export function ApiField() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', measure);
       window.removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', leave);
     };

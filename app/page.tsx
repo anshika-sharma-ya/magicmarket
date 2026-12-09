@@ -24,8 +24,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <ApiField />
       <section className="hero">
+        <ApiField />
         <h1>Find the right API, in plain English.</h1>
         <p className="tagline">Describe the job. MagicMarket searches every API.market listing and ranks it by relevance, usage and health.</p>
         <form action="/" method="get" role="search">
