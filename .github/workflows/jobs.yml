@@ -52,7 +52,7 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       API_MARKET_KEY: ${{ secrets.API_MARKET_KEY }}
-      PROBE_MONTHLY_BUDGET_USD: '5'
+      PROBE_MONTHLY_BUDGET_USD: '0'  # paid probes off: ansy wants MagicMarket to stay free
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

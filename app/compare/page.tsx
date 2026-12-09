@@ -25,6 +25,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
     id: l.id, title: l.title, workspace: l.workspace, light: l.light, activity_only: l.activity_only,
     status_up_24h: l.status_up_24h, price: l.price, total_calls: l.total_calls, subscribers: l.subscribers,
     rating: l.rating, review_count: l.review_count, endpoints: l.endpoints.length, plans: l.plans, url: l.url,
+    seller_updated_at: l.seller_updated_at ? new Date(l.seller_updated_at).toISOString() : null,
   }));
 
   return (

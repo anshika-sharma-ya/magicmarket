@@ -40,10 +40,10 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | Sellers | `/sellers`: a seller types their workspace and sees every API they sell with its light, its rank by calls among 10 similar APIs, and a README badge |
 | Stats | `/stats`: searches and agent calls per day (counts only, no query text or IPs) and catalogue coverage |
 | Agent tools | 3 MCP tools: `find_api`, `get_api`, `similar_apis` |
-| Health signals | 3: API.market status page (hourly, free), paid probes (hourly, budget-capped), call growth (daily) |
+| Health signals | All free: API.market status page (hourly), call growth (daily), last seller update (daily). Paid probes exist but are off (budget $0) |
 | Search quality | 30 labelled queries in `eval/queries.json`, run with `npm run eval` |
 | Tests | 19 (9 unit, 10 database tests that run with `TEST_DATABASE_URL`) |
-| Cost guards | Embeddings are free (run locally); probes stop at $5/month (`PROBE_MONTHLY_BUDGET_USD`) |
+| Cost | $0: embeddings run locally, hosting is on free tiers, and the prober budget (`PROBE_MONTHLY_BUDGET_USD`) is 0 |
 
 ## Why it works better than the marketplace's own search
 
@@ -114,7 +114,7 @@ insert into probe_targets (listing_id, method, url, body, cost_usd)
 values ('aedbx/aerodatabox', 'GET', '<gateway URL from the playground>', null, 0);
 ```
 
-`cost_usd` is what one call costs on your plan (0 on a free tier). The prober stops for the month once the next call would pass `PROBE_MONTHLY_BUDGET_USD` (default $5).
+`cost_usd` is what one call costs on your plan (0 on a free tier). The prober stops for the month once the next call would pass `PROBE_MONTHLY_BUDGET_USD` (default $0, so nothing is spent unless you raise it).
 
 ## Tests
 

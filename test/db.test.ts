@@ -17,7 +17,7 @@ const listing = (id: string, title: string, description: string, total_calls: nu
   const [workspace, slug] = id.split('/');
   return {
     listing: { id, workspace, slug, title, description, categories: ['test'], tags: [], rating: null, review_count: 0,
-      total_calls, subscribers: 1, text_hash: id, api_prefix: id === 'free/flights' ? 'flightapi' : null },
+      total_calls, subscribers: 1, text_hash: id, api_prefix: id === 'free/flights' ? 'flightapi' : null, seller_updated_at: null },
     plans: [{ name: 'Basic', monthly_usd: 0, included_calls: id.startsWith('free') ? 100 : 0, per_call_usd: 0.01 }],
     endpoints: [{ method: 'GET', path: '/x' }],
   };

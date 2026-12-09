@@ -7,7 +7,7 @@ import type { Light } from '@/lib/search.ts';
 export type Item = {
   id: string; title: string; workspace: string; light: Light; activity_only: boolean; status_up_24h: number | null;
   price: string; total_calls: number; subscribers: number; rating: number | null; review_count: number;
-  endpoints: number; plans: CostPlan[]; url: string;
+  endpoints: number; plans: CostPlan[]; url: string; seller_updated_at: string | null;
 };
 
 const n = (v: number) => v.toLocaleString('en-US');
@@ -36,6 +36,9 @@ export function CompareTable({ items }: { items: Item[] }) {
       cell: (i) => <span className={`light ${i.light}`}>● {lightLabel(i.light, i.activity_only)}</span> },
     { label: 'API.market uptime, 24h', values: items.map((i) => i.status_up_24h),
       cell: (i) => (i.status_up_24h == null ? <span className="quiet">not monitored</span> : `${(i.status_up_24h * 100).toFixed(1)}%`) },
+    { label: 'Last updated by seller', hint: 'When the seller last changed the listing on API.market',
+      values: items.map((i) => (i.seller_updated_at ? Date.parse(i.seller_updated_at) : null)),
+      cell: (i) => (i.seller_updated_at ? i.seller_updated_at.slice(0, 10) : <span className="quiet">not seen yet</span>) },
     { label: 'Calls so far', hint: 'How much buyers already use it', values: items.map((i) => i.total_calls), cell: (i) => n(i.total_calls) },
     { label: 'Subscribers', values: items.map((i) => i.subscribers), cell: (i) => n(i.subscribers) },
     { label: 'Rating', values: items.map((i) => (i.review_count ? i.rating : null)),

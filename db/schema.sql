@@ -26,6 +26,7 @@ create table if not exists listings (
   ) stored,
   crawled_at   timestamptz not null default now()
 );
+alter table listings add column if not exists seller_updated_at timestamptz; -- product.updatedAt on api.market
 alter table listings add column if not exists niche_rank int; -- see refreshNicheRanks in lib/search.ts
 alter table listings add column if not exists api_prefix text; -- gateway path segment, often differs from slug
 create index if not exists listings_tsv on listings using gin (search_tsv);

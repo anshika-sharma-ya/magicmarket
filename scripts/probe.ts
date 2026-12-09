@@ -2,7 +2,7 @@
 // Add targets by hand (see README) after checking the URL in the API.market playground.
 import { sql } from '../lib/db.ts';
 
-const BUDGET_USD = Number(process.env.PROBE_MONTHLY_BUDGET_USD ?? 5);
+const BUDGET_USD = Number(process.env.PROBE_MONTHLY_BUDGET_USD ?? 0);
 const key = process.env.API_MARKET_KEY;
 if (!key) throw new Error('API_MARKET_KEY is not set');
 

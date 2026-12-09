@@ -76,4 +76,4 @@ The status page is checked first, then probes, then activity. A passing status m
 | --- | --- |
 | `DATABASE_URL` | everything |
 | `API_MARKET_KEY` | prober only (optional) |
-| `PROBE_MONTHLY_BUDGET_USD` | prober: stops when this month's probe spend would pass it (default 5) |
+| `PROBE_MONTHLY_BUDGET_USD` | prober: stops when this month's probe spend would pass it (default 0: probes are off) |

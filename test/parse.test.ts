@@ -9,7 +9,7 @@ const page = (product: unknown, extra: object = {}) =>
   })}</script></html>`;
 
 const product = {
-  slug: 'flights', title: 'Flight API', description: 'Flight status by number', deletedAt: null,
+  slug: 'flights', updatedAt: '2026-11-10T07:26:45.552Z', title: 'Flight API', description: 'Flight status by number', deletedAt: null,
   categories: ['flight-aviation'], metaTags: ['flight api'],
   workspace: { slug: 'acme' },
   analytics: [{ totalApiCalls: 1200, totalSubscribers: 30, totalRevenue: 999 }],
@@ -29,6 +29,7 @@ test('parses a product page into listing, plans and endpoints', () => {
   assert.equal(r.listing.id, 'acme/flights');
   assert.equal(r.listing.total_calls, 1200);
   assert.equal(r.listing.api_prefix, 'flightapi');
+  assert.equal(r.listing.seller_updated_at, '2026-11-10T07:26:45.552Z');
   assert.equal(r.listing.review_count, 2);
   assert.equal(r.listing.rating, 4);
   assert.ok(!JSON.stringify(r).includes('999'), 'revenue must never be kept');
