@@ -104,9 +104,10 @@ function toHit({ plans, ...r }: Omit<Hit, 'price' | 'url' | 'free_calls'> & { pl
   };
 }
 
-// Most-used listings, optionally sharing a category with one listing: the home page's popular row and
-// the API page's recommended row. Red listings are left out.
-export async function related({ categories = [], exclude = '', limit = 4 }: { categories?: string[]; exclude?: string; limit?: number }): Promise<Hit[]> {
+// Most-used listings, optionally in some categories (the home page's popular row), or, with `like`, the
+// listings whose embeddings sit closest to that listing's (similar APIs). Red listings are left out.
+export async function related({ categories = [], exclude = '', like = '', limit = 4 }:
+  { categories?: string[]; exclude?: string; like?: string; limit?: number }): Promise<Hit[]> {
   const rows = await sql<(Omit<Hit, 'price' | 'url' | 'free_calls'> & { plans: PlanRow[] })[]>`
     select l.id, l.title, l.workspace, left(l.description, 300) as description, l.categories,
            l.rating, l.review_count, l.total_calls,
@@ -118,7 +119,8 @@ export async function related({ categories = [], exclude = '', limit = 4 }: { ca
     where l.id <> ${exclude}
       and (cardinality(${categories}::text[]) = 0 or l.categories && ${categories}::text[])
       and coalesce(h.light, 'unknown') <> 'red'
-    order by l.total_calls desc
+    -- no \`like\`, or it has no embedding yet: the distance is null for every row and usage decides
+    order by l.embedding <=> (select embedding from listings where id = ${like}) nulls last, l.total_calls desc
     limit ${limit}`;
   return rows.map(toHit);
 }

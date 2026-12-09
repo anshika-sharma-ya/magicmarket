@@ -11,7 +11,7 @@ export default async function ListingPage({ params }: { params: Promise<{ worksp
   const { workspace, slug } = await params;
   const l = await getListing(`${workspace}/${slug}`);
   if (!l) notFound();
-  const recommended = await related({ categories: l.categories, exclude: l.id, limit: 4 });
+  const similar = await related({ like: l.id, exclude: l.id, limit: 4 });
   const badge = `/badge/${l.id}`;
 
   return (
@@ -90,7 +90,7 @@ export default async function ListingPage({ params }: { params: Promise<{ worksp
         </table>
       </div>
 
-      <CardRow title="Recommended" hits={recommended} />
+      <CardRow title="Similar APIs" hits={similar} />
     </>
   );
 }

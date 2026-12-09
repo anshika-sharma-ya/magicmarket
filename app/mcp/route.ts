@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
-import { search, getListing } from '@/lib/search.ts';
+import { search, getListing, related } from '@/lib/search.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +32,19 @@ function server() {
     const l = await getListing(id);
     if (!l) return { isError: true, content: [{ type: 'text', text: `No listing ${id}` }] };
     return { content: [{ type: 'text', text: JSON.stringify(l, null, 2) }] };
+  });
+
+  s.registerTool('similar_apis', {
+    title: 'Find alternatives to an API',
+    description: 'APIs on API.market that do the same job as a given listing, closest first, leaving out ones with a red '
+      + 'health light. Use it when an API is down, too expensive or missing a feature.',
+    inputSchema: {
+      id: z.string().regex(/^[\w.-]+\/[\w.-]+$/).describe('Listing id, "<workspace>/<product>"'),
+      limit: z.number().int().min(1).max(20).optional(),
+    },
+  }, async ({ id, limit }) => {
+    const results = (await related({ like: id, exclude: id, limit: limit ?? 5 })).map(({ score, ...h }) => h);
+    return { content: [{ type: 'text', text: JSON.stringify({ results }, null, 2) }] };
   });
 
   return s;

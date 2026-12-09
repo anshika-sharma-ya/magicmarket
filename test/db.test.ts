@@ -70,6 +70,16 @@ test('related lists most-used listings, skipping red ones and the listing itself
   assert.deepEqual((await related({ categories: ['test'], exclude: 'free/flights' })).map((h) => h.id), ['paid/faceswap']);
 });
 
+test('similar APIs are ordered by embedding distance', { skip }, async () => {
+  const at = (x: number) => `[${[x, 1, ...Array(382).fill(0)].join(',')}]`;
+  await sql`update listings set embedding = ${at(0)}::vector where id = 'free/flights'`;
+  await sql`update listings set embedding = ${at(0.1)}::vector where id = 'paid/stale'`;
+  await sql`update listings set embedding = ${at(5)}::vector where id = 'paid/faceswap'`;
+  // stale is closest but red, so faceswap is the only alternative
+  assert.deepEqual((await related({ like: 'free/flights', exclude: 'free/flights' })).map((h) => h.id), ['paid/faceswap']);
+  await sql`update listings set embedding = null`;
+});
+
 test('query embeddings come from the cache', { skip }, async () => {
   const v = `[${Array(384).fill(0.1).join(',')}]`;
   await sql`insert into query_cache (q, embedding) values ('flight status', ${v}::vector)`;
