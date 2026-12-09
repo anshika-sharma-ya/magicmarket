@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="frame">
           <header className="top">
-            <a href="/" className="logo" aria-label="MagicMarket home"><span aria-hidden="true">▲</span> MagicMarket</a>
+            <a href="/" className="logo" aria-label="MagicMarket home"><span aria-hidden="true">[&gt;_]</span> MagicMarket</a>
             <nav className="nav">
               <a href="/">Search</a>
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a>
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main>{children}</main>
           <Scene />
           <footer className="foot">
-            <a href="/" className="logo" aria-label="MagicMarket home"><span aria-hidden="true">▲</span> MagicMarket</a>
+            <a href="/" className="logo" aria-label="MagicMarket home"><span aria-hidden="true">[&gt;_]</span> MagicMarket</a>
             <div>
               <a href="/">Search</a><br />
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a><br />

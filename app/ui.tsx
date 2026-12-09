@@ -17,7 +17,9 @@ export function Cover({ id, title, category, big = false, mini = false }: { id: 
     <div className={`cover${big ? ' big' : ''}${mini ? ' mini' : ''}`} style={{ background: bg }} aria-hidden="true">
       <span className="cover-title">{name}</span>
       {category && <span className="cover-cat">{category.replace(/-/g, ' ')}</span>}
-      <svg className="cover-art" viewBox="0 0 24 20" shapeRendering="crispEdges">{pine(6 + (h % 4), 19, 13 + ((h >> 3) % 5))}{pine(16 + ((h >> 5) % 4), 19, 9 + ((h >> 7) % 6), 'b')}</svg>
+      <svg className="cover-art" viewBox="0 0 24 20" shapeRendering="crispEdges">
+        {rack(3, 19, 2 + (h % 3), 'a', h)}{cable(9, 17, 19, h)}{plug(19, 17)}
+      </svg>
     </div>
   );
 }
@@ -69,49 +71,72 @@ export function SearchBox() {
   return (
     <form className="searchbox" action="/" method="get" role="search">
       <label htmlFor="q-top" className="sr-only">Search APIs</label>
-      <span className="glass" aria-hidden="true">⌕</span>
+      <span className="glass" aria-hidden="true">&gt;_</span>
       <input id="q-top" type="search" name="q" placeholder="search APIs" />
     </form>
   );
 }
 
-// Pixel pine: a trunk and stepped foliage, drawn as rects on a 1-unit grid.
-function pine(cx: number, base: number, h: number, key = '') {
-  const rects = [<rect key={`${key}t`} x={cx - 1} y={base - 3} width={2} height={3} fill="#7a4e45" />];
-  const top = base - 3 - (h - 3);
-  for (let y = top; y < base - 3; y++) {
-    const r = y - top; // rows from the tip
-    const half = 1 + (r % 4) + Math.floor(r / 4); // stepped tiers: 1,2,3,4, 2,3,4,5, ...
-    rects.push(<rect key={`${key}d${y}`} x={cx - half} y={y} width={half * 2} height={1} fill="#4f7f74" />);
-    if (half > 1) rects.push(<rect key={`${key}l${y}`} x={cx - half + 1} y={y} width={half - 1} height={1} fill="#9fc2a8" />);
+// Pixel art, drawn as rects on a 1-unit grid: server racks, cables with packets, a plug and a terminal.
+const C = { body: '#2f5f52', unit: '#4f7f74', led: '#9fe0b0', coral: '#e8615a', sand: '#f1e3b8', screen: '#12332d', wire: '#12332d' };
+
+function rack(x: number, base: number, units: number, key: string, seed = 0) {
+  const top = base - units * 4 - 1;
+  const out = [<rect key={`${key}b`} x={x} y={top} width={7} height={units * 4 + 1} fill={C.body} />];
+  for (let u = 0; u < units; u++) {
+    const y = top + 1 + u * 4;
+    out.push(<rect key={`${key}u${u}`} x={x + 1} y={y} width={5} height={3} fill={C.unit} />);
+    out.push(<rect key={`${key}l${u}`} x={x + 4} y={y + 1} width={1} height={1} fill={(seed >> u) & 1 ? C.coral : C.led} />);
   }
-  return rects;
+  return out;
 }
 
-const cloud = (x: number, y: number, w: number, key: string) => (
-  <g key={key} fill="#f3f1e4">
-    <rect x={x} y={y + 4} width={w} height={6} />
-    <rect x={x + 3} y={y + 1} width={w - 8} height={4} />
-    <rect x={x + 6} y={y - 2} width={Math.max(4, w / 3)} height={4} />
+// A wire at height y from x1 to x2, with packets spaced along it.
+function cable(x1: number, y: number, x2: number, seed = 0, key = 'w') {
+  const out = [<rect key={`${key}w`} x={x1} y={y} width={x2 - x1} height={1} fill={C.wire} />];
+  for (let x = x1 + 2 + (seed % 3); x < x2 - 1; x += 5) {
+    out.push(<rect key={`${key}p${x}`} x={x} y={y - 1} width={2} height={2} fill={(x + seed) % 2 ? C.coral : C.sand} />);
+  }
+  return out;
+}
+
+const plug = (x: number, y: number, key = 'p') => (
+  <g key={key}>
+    <rect x={x} y={y - 2} width={3} height={5} fill={C.body} />
+    <rect x={x + 3} y={y - 1} width={1} height={1} fill={C.sand} /><rect x={x + 3} y={y + 1} width={1} height={1} fill={C.sand} />
   </g>
 );
 
-// The pixel lake scene under every page.
+function terminal(x: number, base: number, key = 't') {
+  return (
+    <g key={key}>
+      <rect x={x} y={base - 22} width={34} height={20} fill={C.body} />
+      <rect x={x + 2} y={base - 20} width={30} height={15} fill={C.screen} />
+      <rect x={x + 4} y={base - 18} width={10} height={1} fill={C.led} /><rect x={x + 4} y={base - 15} width={18} height={1} fill={C.sand} />
+      <rect x={x + 4} y={base - 12} width={14} height={1} fill={C.led} /><rect x={x + 4} y={base - 9} width={2} height={2} fill={C.coral} />
+      <rect x={x + 15} y={base - 2} width={4} height={2} fill={C.body} />
+    </g>
+  );
+}
+
+const tag = (x: number, y: number, text: string, key: string) => (
+  <g key={key}>
+    <rect x={x} y={y} width={text.length * 1.85 + 4} height={5} fill="#f3f1e4" />
+    <text x={x + 2} y={y + 3.6} fill={C.screen} style={{ font: '3px monospace' }}>{text}</text>
+  </g>
+);
+
+// The pixel "API floor" under every page: racks on the left, a terminal on the right, packets on the wire.
 export function Scene() {
-  const left = [[14, 30], [26, 22], [36, 18]];
-  const right = [[198, 17], [210, 24], [224, 29], [236, 21]];
   return (
     <svg className="scene" viewBox="0 0 250 64" preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden="true">
-      {cloud(40, 18, 40, 'c1')}{cloud(150, 14, 46, 'c2')}{cloud(95, 26, 30, 'c3')}
-      {left.map(([x, h], i) => pine(x, 50, h, `L${i}`))}
-      {right.map(([x, h], i) => pine(x, 50, h, `R${i}`))}
-      <rect x={4} y={50} width={88} height={3} fill="#7a6a6a" /><rect x={4} y={49} width={88} height={1} fill="#6f9a7c" />
-      <rect x={170} y={50} width={78} height={3} fill="#7a6a6a" /><rect x={170} y={49} width={78} height={1} fill="#6f9a7c" />
-      <rect x={60} y={46} width={2} height={3} fill="#e8615a" /><rect x={182} y={46} width={2} height={3} fill="#e8615a" />
-      <rect x={0} y={53} width={250} height={11} fill="#8fb5ad" />
-      {[[10, 56, 14], [40, 58, 8], [70, 55, 20], [120, 57, 12], [150, 59, 18], [200, 56, 10], [228, 58, 14]].map(([x, y, w]) => (
-        <rect key={`w${x}`} x={x} y={y} width={w} height={0.6} fill="#d7e8e2" />
-      ))}
+      {tag(30, 10, 'GET /search?q=pdf', 't1')}{tag(112, 20, '200 OK', 't2')}{tag(170, 8, '{ "light": "green" }', 't3')}
+      {rack(8, 52, 8, 'r1', 5)}{rack(17, 52, 6, 'r2', 2)}{rack(26, 52, 9, 'r3', 9)}{rack(35, 52, 5, 'r4', 4)}
+      {cable(42, 48, 196, 3, 'c1')}{plug(196, 48)}
+      {terminal(204, 52)}
+      <rect x={0} y={52} width={250} height={12} fill="#8fb5ad" />
+      {[20, 60, 100, 140, 180, 220].map((x) => <rect key={`tr${x}`} x={x} y={56} width={24} height={0.7} fill="#d7e8e2" />)}
+      {[40, 120, 200].map((x) => <rect key={`tv${x}`} x={x} y={56} width={0.7} height={6} fill="#d7e8e2" />)}
     </svg>
   );
 }

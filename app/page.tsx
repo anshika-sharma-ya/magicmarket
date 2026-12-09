@@ -29,9 +29,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <form action="/" method="get" role="search">
           <div className="searchbox big">
             <label htmlFor="q" className="sr-only">What do you want to do?</label>
-            <span className="glass" aria-hidden="true">⌕</span>
+            <span className="glass" aria-hidden="true">&gt;_</span>
             <input id="q" type="search" name="q" defaultValue={q} placeholder="e.g. swap a face in a 2-minute video" />
-            <button type="submit" className="btn">Search →</button>
+            <button type="submit" className="btn">Search -&gt;</button>
           </div>
           <div className="filters">
             <label><input type="checkbox" name="free" value="1" defaultChecked={filters.freeOnly} /> Free tier only</label>
@@ -46,9 +46,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         </form>
         {!q && (
           <ul className="features">
-            <li><span aria-hidden="true">🔎</span><h2>Plain-English search</h2><p>Say what you need. Words and meaning both count.</p></li>
-            <li><span aria-hidden="true">🌲</span><h2>Health lights</h2><p>Usage, probes and API.market&apos;s status page, in one light.</p></li>
-            <li><span aria-hidden="true">🤖</span><h2>Works in your agent</h2><p>The same search as an MCP tool for AI agents.</p></li>
+            <li><pre aria-hidden="true">{' .--.\n( ?? )\n `--\\'}</pre><h2>Plain-English search</h2><p>Say what you need. Words and meaning both count.</p></li>
+            <li><pre aria-hidden="true">{'+------+\n| ##-- |\n+------+'}</pre><h2>Health lights</h2><p>Usage, probes and API.market&apos;s status page, in one light.</p></li>
+            <li><pre aria-hidden="true">{' [o_o]\n /|_|\\\n  / \\'}</pre><h2>Works in your agent</h2><p>The same search as an MCP tool for AI agents.</p></li>
           </ul>
         )}
       </section>
