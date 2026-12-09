@@ -1,4 +1,4 @@
-import { search } from '@/lib/search.ts';
+import { search, track } from '@/lib/search.ts';
 import { parseFilters } from '@/lib/filters.ts';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,8 @@ export async function GET(req: Request) {
   if (!q) return Response.json({ error: 'q is required' }, { status: 400 });
   if (q.length > 300) return Response.json({ error: 'q is too long (300 characters max)' }, { status: 400 });
   try {
-    return Response.json({ query: q, results: await search(q, parseFilters(Object.fromEntries(p))) });
+    const [results] = await Promise.all([search(q, parseFilters(Object.fromEntries(p))), track('api')]);
+    return Response.json({ query: q, results });
   } catch (e) {
     console.error(e);
     return Response.json({ error: 'search unavailable' }, { status: 503 });

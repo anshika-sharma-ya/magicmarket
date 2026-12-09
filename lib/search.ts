@@ -155,6 +155,12 @@ export async function sellerListings(workspace: string): Promise<(Hit & { niche_
   return rows.map(({ niche_rank, ...r }) => ({ ...toHit(r), niche_rank }));
 }
 
+// Adds one to today's counter for a source. Never fails the request it counts.
+export async function track(source: string): Promise<void> {
+  await sql`insert into usage_daily (source, hits) values (${source}, 1)
+            on conflict (day, source) do update set hits = usage_daily.hits + 1`.catch(() => {});
+}
+
 // Categories for the filter menu, most used first.
 export async function topCategories(limit = 40): Promise<string[]> {
   const rows = await sql<{ c: string }[]>`

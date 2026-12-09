@@ -38,10 +38,11 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | Filters | Free tier only, max price per call, category |
 | Compare | `/compare` puts an API beside up to 3 similar ones: a calls-per-month slider prices each on its cheapest plan, the best value in each row is marked, and APIs can be added or removed |
 | Sellers | `/sellers`: a seller types their workspace and sees every API they sell with its light, its rank by calls among 10 similar APIs, and a README badge |
+| Stats | `/stats`: searches and agent calls per day (counts only, no query text or IPs) and catalogue coverage |
 | Agent tools | 3 MCP tools: `find_api`, `get_api`, `similar_apis` |
 | Health signals | 3: API.market status page (hourly, free), paid probes (hourly, budget-capped), call growth (daily) |
 | Search quality | 30 labelled queries in `eval/queries.json`, run with `npm run eval` |
-| Tests | 18 (9 unit, 9 database tests that run with `TEST_DATABASE_URL`) |
+| Tests | 19 (9 unit, 10 database tests that run with `TEST_DATABASE_URL`) |
 | Cost guards | Embeddings are free (run locally); probes stop at $5/month (`PROBE_MONTHLY_BUDGET_USD`) |
 
 ## Why it works better than the marketplace's own search

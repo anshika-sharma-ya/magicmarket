@@ -154,3 +154,11 @@ from listings l
 left join act on act.listing_id = l.id
 left join pr on pr.listing_id = l.id
 left join km on km.listing_id = l.id;
+
+-- Counts only, per day and source (web, api, mcp:<tool>); no queries, IPs or users are stored.
+create table if not exists usage_daily (
+  day    date not null default current_date,
+  source text not null,
+  hits   int  not null default 0,
+  primary key (day, source)
+);

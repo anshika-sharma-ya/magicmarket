@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
-import { search, getListing, related } from '@/lib/search.ts';
+import { search, getListing, related, track } from '@/lib/search.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +19,7 @@ function server() {
       limit: z.number().int().min(1).max(20).optional(),
     },
   }, async ({ query, free_only, max_price_per_call_usd, limit }) => {
+    await track('mcp:find_api');
     const hits = await search(query, { freeOnly: free_only, maxPerCallUsd: max_price_per_call_usd, limit: limit ?? 5 });
     const results = hits.map(({ score, ...h }) => h);
     return { content: [{ type: 'text', text: JSON.stringify({ results }, null, 2) }] };
@@ -29,6 +30,7 @@ function server() {
     description: 'Details of one API.market listing: plans, endpoints and health. Use the id returned by find_api.',
     inputSchema: { id: z.string().regex(/^[\w.-]+\/[\w.-]+$/).describe('Listing id, "<workspace>/<product>"') },
   }, async ({ id }) => {
+    await track('mcp:get_api');
     const l = await getListing(id);
     if (!l) return { isError: true, content: [{ type: 'text', text: `No listing ${id}` }] };
     return { content: [{ type: 'text', text: JSON.stringify(l, null, 2) }] };
@@ -43,6 +45,7 @@ function server() {
       limit: z.number().int().min(1).max(20).optional(),
     },
   }, async ({ id, limit }) => {
+    await track('mcp:similar_apis');
     const results = (await related({ like: id, exclude: id, limit: limit ?? 5 })).map(({ score, ...h }) => h);
     return { content: [{ type: 'text', text: JSON.stringify({ results }, null, 2) }] };
   });

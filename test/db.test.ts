@@ -11,7 +11,7 @@ if (url) {
 
 const { sql } = await import('../lib/db.ts');
 const { saveListing } = await import('../lib/save.ts');
-const { search, getListing, related, queryVector, sellerListings, refreshNicheRanks } = await import('../lib/search.ts');
+const { search, getListing, related, queryVector, sellerListings, refreshNicheRanks, track } = await import('../lib/search.ts');
 
 const listing = (id: string, title: string, description: string, total_calls: number) => {
   const [workspace, slug] = id.split('/');
@@ -92,6 +92,12 @@ test('similar APIs are ordered by embedding distance', { skip }, async () => {
   const paid = await sellerListings('paid');
   assert.deepEqual(paid.map((h) => [h.id, h.niche_rank]), [['paid/faceswap', 2], ['paid/stale', 3]]);
   await sql`update listings set embedding = null`;
+});
+
+test('usage counters add up per day and source', { skip }, async () => {
+  await Promise.all([track('web'), track('web'), track('mcp:find_api')]);
+  const rows = await sql`select source, hits from usage_daily order by source`;
+  assert.deepEqual(rows.map((r) => [r.source, r.hits]), [['mcp:find_api', 1], ['web', 2]]);
 });
 
 test('query embeddings come from the cache', { skip }, async () => {

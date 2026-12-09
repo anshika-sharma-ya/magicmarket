@@ -50,7 +50,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div>
               <a href="/">Search</a><br />
               <a href={`${REPO}/blob/main/docs/ARCHITECTURE.md`}>How it works</a><br />
-              <a href={REPO}>Source code</a>
+              <a href={REPO}>Source code</a><br />
+              <a href="/stats">Stats</a>
             </div>
             <p className="quiet">Unofficial prototype, not affiliated with API.market. Data from public API.market listings. {updated}</p>
           </footer>

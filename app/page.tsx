@@ -1,4 +1,4 @@
-import { search, related, topCategories, type Hit } from '@/lib/search.ts';
+import { search, related, topCategories, track, type Hit } from '@/lib/search.ts';
 import { parseFilters } from '@/lib/filters.ts';
 import { Cover, CardRow, LightTag, Stars, plain } from './ui.tsx';
 import { ApiField } from './motion.tsx';
@@ -15,7 +15,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   let error = '';
   try {
     categories = await topCategories();
-    if (q) hits = await search(q, filters);
+    if (q) [hits] = await Promise.all([search(q, filters), track('web')]);
     else popular = await related({ categories: filters.category ? [filters.category] : [], limit: 10 });
   } catch (e) {
     console.error(e);
