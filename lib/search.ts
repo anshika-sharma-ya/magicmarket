@@ -1,5 +1,4 @@
 import { sql } from './db.ts';
-import { embed, toVector } from './embed.ts';
 
 export type Filters = { freeOnly?: boolean; maxPerCallUsd?: number; category?: string; limit?: number };
 export type Light = 'green' | 'amber' | 'red' | 'unknown';
@@ -29,6 +28,8 @@ export async function queryVector(query: string): Promise<string> {
   const key = query.trim().toLowerCase().replace(/\s+/g, ' ');
   const [hit] = await sql<{ v: string }[]>`select embedding::text as v from query_cache where q = ${key}`;
   if (hit) return hit.v;
+  // Loaded lazily: if the model runtime can't load, only the vector half of search is lost, not the page.
+  const { embed, toVector } = await import('./embed.ts');
   const v = toVector((await embed([key]))[0]);
   await sql`insert into query_cache (q, embedding) values (${key}, ${v}::vector) on conflict (q) do nothing`;
   return v;
