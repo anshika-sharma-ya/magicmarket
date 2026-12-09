@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 
 // Home page background: plugs built from tiles of API characters wander on smooth paths, trailing
-// cables with packets running along them. They swerve away from the cursor and make room around
+// cables with packets running along them. They ignore the cursor and make room around
 // the headline and search box. Reduced motion: one still frame.
 const CHARS = '{}[]<>/#?=&:;01GETPOSTJSON200404'.split('');
 const CELL = 12;
@@ -36,7 +36,6 @@ export function ApiField() {
     let w = 0, h = 0, raf = 0, frame = 0;
     let plugs: Plug[] = [];
     let box = { x: 0, y: 0, w: 0, h: 0 };
-    const mouse = { x: -1e4, y: -1e4 };
 
     const spawn = (i: number, n: number): Plug => {
       const x = ((i + 0.5) / n) * w, y = (i % 2 ? 0.75 : 0.25) * h, angle = Math.random() * Math.PI * 2;
@@ -68,15 +67,12 @@ export function ApiField() {
     const swim = (f: Plug, t: number) => {
       const head = f.segs[0];
       f.angle += Math.sin(t / 2400 + f.seed) * 0.012; // lazy wandering
-      const dm = Math.hypot(head.x - mouse.x, head.y - mouse.y);
-      if (dm < 170) steer(f, Math.atan2(head.y - mouse.y, head.x - mouse.x), 0.09);
       const cx = Math.max(box.x, Math.min(head.x, box.x + box.w)), cy = Math.max(box.y, Math.min(head.y, box.y + box.h));
       if (box.w && Math.hypot(head.x - cx, head.y - cy) < 40) steer(f, Math.atan2(head.y - (box.y + box.h / 2), head.x - (box.x + box.w / 2)), 0.08);
       const m = 60;
       if (head.x < m || head.x > w - m || head.y < m || head.y > h - m) steer(f, Math.atan2(h / 2 - head.y, w / 2 - head.x), 0.04);
-      const fast = dm < 170 ? 2.2 : 1;
-      head.x += Math.cos(f.angle) * f.speed * fast;
-      head.y += Math.sin(f.angle) * f.speed * fast;
+      head.x += Math.cos(f.angle) * f.speed;
+      head.y += Math.sin(f.angle) * f.speed;
       // Each segment follows the one ahead at a fixed distance.
       for (let k = 1; k < f.segs.length; k++) {
         const a = f.segs[k - 1], b = f.segs[k];
@@ -139,24 +135,12 @@ export function ApiField() {
       if (still) draw(0);
     };
 
-    const move = (e: PointerEvent) => {
-      const c = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - c.left; mouse.y = e.clientY - c.top;
-    };
-    const leave = () => { mouse.x = mouse.y = -1e4; };
-
     resize();
     if (!still) raf = requestAnimationFrame(draw);
     window.addEventListener('resize', resize);
-    if (!still) {
-      window.addEventListener('pointermove', move);
-      document.documentElement.addEventListener('pointerleave', leave);
-    }
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', move);
-      document.documentElement.removeEventListener('pointerleave', leave);
     };
   }, []);
 
