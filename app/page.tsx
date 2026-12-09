@@ -1,6 +1,7 @@
 import { search, related, topCategories, type Hit } from '@/lib/search.ts';
 import { parseFilters } from '@/lib/filters.ts';
 import { Cover, CardRow, LightTag, Stars, plain } from './ui.tsx';
+import { ApiField } from './motion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
+      <ApiField />
       <section className="hero">
         <h1>Find the right API, in plain English.</h1>
         <p className="tagline">Describe the job. MagicMarket searches every API.market listing and ranks it by relevance, usage and health.</p>
