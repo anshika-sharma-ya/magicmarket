@@ -41,6 +41,9 @@ export default async function ListingPage({ params }: { params: Promise<{ worksp
           <div className="desc">{l.description}</div>
           <div className="actions">
             <a className="btn" href={l.url}>Open on API.market</a>
+            {similar.length > 0 && (
+              <a className="btn ghost" href={`/compare?ids=${[l.id, ...similar.slice(0, 3).map((h) => h.id)].join(',')}`}>Compare with similar</a>
+            )}
             <img src={badge} alt={`Health: ${lightLabel(l.light, l.activity_only)}`} />
           </div>
         </div>
