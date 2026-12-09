@@ -74,12 +74,17 @@ Without `API_MARKET_KEY`, search still works using full-text only.
 
 ## Use it from an AI agent
 
-Add `https://<your-domain>/mcp` as a remote MCP server (streamable HTTP, no auth). Tools:
+The live server is `https://magicmarket-app.vercel.app/mcp` (streamable HTTP, no auth). Tools:
 
 - `find_api(query, free_only?, max_price_per_call_usd?, limit?)`
 - `get_api(id)`
 
-For example, in Claude Code: `claude mcp add magicmarket --transport http https://<your-domain>/mcp`.
+| Client | How to add it |
+| --- | --- |
+| Claude Code | `claude mcp add magicmarket --transport http https://magicmarket-app.vercel.app/mcp` |
+| Claude (web or desktop) | Settings → Connectors → Add custom connector → paste the URL above |
+| Cursor | Add to `.cursor/mcp.json`: `{"mcpServers": {"magicmarket": {"url": "https://magicmarket-app.vercel.app/mcp"}}}` |
+| Anything else | POST JSON-RPC to the URL with `Accept: application/json, text/event-stream` |
 
 ## Deploy
 
