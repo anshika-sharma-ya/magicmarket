@@ -36,7 +36,7 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | Catalog | Every product page in API.market's sitemap (about 2,400 listings), crawled nightly |
 | Search | Hybrid: Postgres full-text + pgvector (384-dim embeddings from a free local model, all-MiniLM-L6-v2), merged with reciprocal rank fusion |
 | Filters | Free tier only, max price per call, category |
-| Agent tools | 2 MCP tools: `find_api`, `get_api` |
+| Agent tools | 3 MCP tools: `find_api`, `get_api`, `similar_apis` |
 | Health signals | 3: API.market status page (hourly, free), paid probes (hourly, budget-capped), call growth (daily) |
 | Search quality | 30 labelled queries in `eval/queries.json`, run with `npm run eval` |
 | Tests | 13 (6 unit, 7 database tests that run with `TEST_DATABASE_URL`) |
@@ -78,6 +78,7 @@ The live server is `https://magicmarket1.vercel.app/mcp` (streamable HTTP, no au
 
 - `find_api(query, free_only?, max_price_per_call_usd?, limit?)`
 - `get_api(id)`
+- `similar_apis(id, limit?)`: alternatives to a listing, closest first, red lights left out
 
 | Client | How to add it |
 | --- | --- |
