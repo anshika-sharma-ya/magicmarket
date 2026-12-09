@@ -4,7 +4,7 @@ Find the right API on [API.market](https://api.market) by describing what you wa
 
 Unofficial prototype, not affiliated with API.market.
 
-[![Live demo](https://img.shields.io/badge/live-magicmarket--app.vercel.app-5f9a6e?style=flat)](https://magicmarket-app.vercel.app)
+[![Live demo](https://img.shields.io/badge/live-magicmarket--app.vercel.app-5f9a6e?style=flat)](https://magicmarket1.vercel.app)
 [![CI](https://github.com/anshika-sharma-ya/magicmarket/actions/workflows/ci.yml/badge.svg)](https://github.com/anshika-sharma-ya/magicmarket/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
@@ -14,9 +14,9 @@ Unofficial prototype, not affiliated with API.market.
 
 ## Preview
 
-**Try it live: [magicmarket-app.vercel.app](https://magicmarket-app.vercel.app)**
+**Try it live: [magicmarket1.vercel.app](https://magicmarket1.vercel.app)**
 
-[![Searching "convert a word document to pdf" on MagicMarket](docs/screenshots/search.png)](https://magicmarket-app.vercel.app/?q=convert+a+word+document+to+pdf)
+[![Searching "convert a word document to pdf" on MagicMarket](docs/screenshots/search.png)](https://magicmarket1.vercel.app/?q=convert+a+word+document+to+pdf)
 
 ![Free tier only: searching for a throwaway email checker](docs/screenshots/free-tier.png)
 
@@ -25,7 +25,7 @@ Unofficial prototype, not affiliated with API.market.
 The same search from an AI agent:
 
 ```bash
-claude mcp add magicmarket --transport http https://magicmarket-app.vercel.app/mcp
+claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 # then ask: "find me a free API that converts Word files to PDF"
 ```
 
@@ -74,16 +74,16 @@ Without `API_MARKET_KEY`, search still works using full-text only.
 
 ## Use it from an AI agent
 
-The live server is `https://magicmarket-app.vercel.app/mcp` (streamable HTTP, no auth). Tools:
+The live server is `https://magicmarket1.vercel.app/mcp` (streamable HTTP, no auth). Tools:
 
 - `find_api(query, free_only?, max_price_per_call_usd?, limit?)`
 - `get_api(id)`
 
 | Client | How to add it |
 | --- | --- |
-| Claude Code | `claude mcp add magicmarket --transport http https://magicmarket-app.vercel.app/mcp` |
+| Claude Code | `claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp` |
 | Claude (web or desktop) | Settings → Connectors → Add custom connector → paste the URL above |
-| Cursor | Add to `.cursor/mcp.json`: `{"mcpServers": {"magicmarket": {"url": "https://magicmarket-app.vercel.app/mcp"}}}` |
+| Cursor | Add to `.cursor/mcp.json`: `{"mcpServers": {"magicmarket": {"url": "https://magicmarket1.vercel.app/mcp"}}}` |
 | Anything else | POST JSON-RPC to the URL with `Accept: application/json, text/event-stream` |
 
 ## Deploy
