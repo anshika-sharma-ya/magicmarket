@@ -42,7 +42,7 @@ claude mcp add magicmarket --transport http https://magicmarket1.vercel.app/mcp
 | Agent tools | 3 MCP tools: `find_api`, `get_api`, `similar_apis` |
 | Health signals | All free: API.market status page (hourly), call growth (daily), last seller update (daily). Paid probes exist but are off (budget $0) |
 | Search quality | 30 labelled queries in `eval/queries.json`, run with `npm run eval` |
-| Tests | 19 (9 unit, 10 database tests that run with `TEST_DATABASE_URL`) |
+| Tests | 20 (10 unit, 10 database tests that run with `TEST_DATABASE_URL`) |
 | Cost | $0: embeddings run locally, hosting is on free tiers, and the prober budget (`PROBE_MONTHLY_BUDGET_USD`) is 0 |
 
 ## Why it works better than the marketplace's own search

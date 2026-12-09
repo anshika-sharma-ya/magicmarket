@@ -77,3 +77,5 @@ The status page is checked first, then probes, then activity. A passing status m
 | `DATABASE_URL` | everything |
 | `API_MARKET_KEY` | prober only (optional) |
 | `PROBE_MONTHLY_BUDGET_USD` | prober: stops when this month's probe spend would pass it (default 0: probes are off) |
+| `CRON_SECRET` | Vercel only: Vercel Cron sends it to `/api/cron`, the daily backup trigger (optional) |
+| `GITHUB_DISPATCH_TOKEN` | Vercel only: fine-grained GitHub token with Actions read and write on this repo, used by `/api/cron` to start the crawl and status jobs (optional) |
